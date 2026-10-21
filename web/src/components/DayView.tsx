@@ -26,11 +26,33 @@ export function DayView({
   }
 
   const tasks = day?.tasks ?? [];
-  const sort = (list: Task[]) =>
-    sortByPriority ? [...list].sort((a, b) => b.priority - a.priority) : list;
+  const sort = (list: Task[], sortByRecency = false) => {
+    if (sortByPriority) {
+      return [...list].sort((a, b) => b.priority - a.priority);
+    }
+    if (sortByRecency) {
+      // Las de ayer primero (menor daysCarried / taskAge), luego hace 2 días, luego 3 días
+      return [...list].sort(
+        (a, b) =>
+          (a.daysCarried || a.taskAge) - (b.daysCarried || b.taskAge) ||
+          a.sortOrder - b.sortOrder,
+      );
+    }
+    return list;
+  };
+
+  const isRecentCarried = (t: Task) =>
+    t.carriedOver &&
+    ((t.daysCarried > 0 && t.daysCarried <= 3) || (t.taskAge > 0 && t.taskAge <= 3));
 
   const scheduled = sort(tasks.filter((t) => !t.isCompleted && !t.carriedOver));
-  const carried = sort(tasks.filter((t) => !t.isCompleted && t.carriedOver));
+  const recentCarried = sort(
+    tasks.filter((t) => !t.isCompleted && isRecentCarried(t)),
+    true,
+  );
+  const olderCarried = sort(
+    tasks.filter((t) => !t.isCompleted && t.carriedOver && !isRecentCarried(t)),
+  );
   const completed = sort(tasks.filter((t) => t.isCompleted));
 
   return (
@@ -48,11 +70,26 @@ export function DayView({
         day={day}
       />
 
-      {carried.length > 0 && (
+      {recentCarried.length > 0 && (
         <Section
-          label="De días anteriores"
+          label={`Tareas de los últimos 3 días · ${recentCarried.length}`}
+          hint="Pendientes de ayer o hace pocos días para tener a mano."
+          tasks={recentCarried}
+          actions={actions}
+          sortByPriority={sortByPriority}
+          day={day}
+        />
+      )}
+
+      {olderCarried.length > 0 && (
+        <Section
+          label={
+            recentCarried.length > 0
+              ? `Resto de días anteriores · ${olderCarried.length}`
+              : `De días anteriores · ${olderCarried.length}`
+          }
           hint="Siguen pendientes; archívalas u ocúltalas por hoy si no tocan."
-          tasks={carried}
+          tasks={olderCarried}
           actions={actions}
           sortByPriority={sortByPriority}
           day={day}
