@@ -60,21 +60,21 @@ function ArchivedRow({
         <div className="min-w-0 flex-1">
           <p
             className={cn(
-              "truncate text-[15px]",
+              "line-clamp-2 break-words text-[15px] leading-snug sm:block sm:line-clamp-none sm:truncate",
               task.isCompleted ? "text-faded line-through" : "text-muted-foreground",
             )}
           >
             {task.title}
           </p>
           {depth === 0 && (
-            <p className="text-[11px] text-faded">
+            <p className="hidden text-[11px] text-faded sm:block">
               Estaba en el {inlineDate(task.scheduledDate)}
             </p>
           )}
         </div>
 
         {depth === 0 && (
-          <div className="flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+          <div className="flex shrink-0 items-center transition-opacity focus-within:opacity-100 md:opacity-0 md:group-hover:opacity-100">
             <Button
               variant="ghost"
               size="iconSm"

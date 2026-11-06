@@ -235,7 +235,7 @@ function OldestPendingTasksPanel({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span
-                      className="truncate text-[12px] font-medium text-foreground"
+                      className="line-clamp-2 break-words text-[12px] font-medium leading-snug text-foreground sm:block sm:line-clamp-none sm:truncate"
                       title={task.title}
                     >
                       {task.title}
@@ -249,14 +249,14 @@ function OldestPendingTasksPanel({
                       </span>
                     )}
                   </div>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="hidden text-[10px] text-muted-foreground sm:block">
                     Asignada para {shortDate(task.scheduledDate)}
                   </p>
                 </div>
 
                 <span
                   className={cn(
-                    "flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
+                    "hidden shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold sm:flex",
                     task.taskAge >= 30
                       ? "bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400"
                       : task.taskAge >= 14
@@ -272,7 +272,7 @@ function OldestPendingTasksPanel({
                 </span>
 
                 {actions && (
-                  <div className="flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100">
+                  <div className="flex shrink-0 items-center transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
                     <Button
                       variant="ghost"
                       size="iconSm"

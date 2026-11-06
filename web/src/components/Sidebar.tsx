@@ -96,7 +96,7 @@ export function Sidebar({
         className={cn(
           // Superpuesto necesita fondo opaco y sombra; ya fijo al lado, el tinte translúcido.
           "fixed inset-y-0 left-0 z-30 flex shrink-0 flex-col border-r border-border bg-background shadow-xl transition-[width,transform] duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 md:bg-muted/40 md:shadow-none",
-          open ? "translate-x-0" : "-translate-x-full",
+          open ? "translate-x-0" : "max-md:pointer-events-none max-md:invisible -translate-x-full",
           collapsed ? "w-60 md:w-14" : "w-60 md:w-60",
         )}
       >
@@ -483,7 +483,7 @@ function FolderItem({
             <Button
               variant="ghost"
               size="iconSm"
-              className="opacity-0 transition-opacity group-hover:opacity-100 data-[state=open]:opacity-100"
+              className="transition-opacity data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
               title="Opciones de la carpeta"
             >
               <MoreHorizontal className="size-4" />

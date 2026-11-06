@@ -22,6 +22,7 @@ import {
   DropdownMenuCheckIcon,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -95,8 +96,14 @@ export function TaskRow({
   // Arrastrable hacia la agenda solo si es raíz, pendiente y sin hora.
   const draggable = depth === 0 && !done && !task.plannedStart;
 
+  // Resumen compacto para el menú ⋯ en móvil (en la fila se ocultan estas etiquetas para dejar sitio al título).
+  const mobileMeta: string[] = [];
+  if (!done && task.carriedOver) mobileMeta.push(`Arrastrada ${carriedLabel(task.daysCarried)}`);
+  if (depth === 0 && !done && task.taskAge >= 7) mobileMeta.push(`Creada hace ${staleLabel(task.taskAge)}`);
+  if (showDate && !task.carriedOver) mobileMeta.push(`Para ${shortDate(task.scheduledDate)}`);
+
   return (
-    <li className={cn(depth > 0 && "ml-[11px] border-l border-border pl-4")}>
+    <li className={cn(depth > 0 && "ml-[11px] border-l border-border pl-3 sm:pl-4")}>
       <div
         draggable={draggable}
         onDragStart={draggable ? (e) => {
@@ -104,8 +111,8 @@ export function TaskRow({
           e.dataTransfer.effectAllowed = "copy";
         } : undefined}
         className={cn(
-          "group flex items-center gap-3 rounded-lg px-2 py-[7px] transition-colors hover:bg-muted/60",
-          draggable && "cursor-grab active:cursor-grabbing",
+          "group flex items-center gap-2 rounded-lg px-1.5 py-2 transition-colors hover:bg-muted/60 sm:gap-3 sm:px-2 sm:py-[7px]",
+          draggable && "sm:cursor-grab sm:active:cursor-grabbing",
         )}
       >
         <TaskCircle
@@ -137,7 +144,7 @@ export function TaskRow({
             type="button"
             onClick={() => setEditing(true)}
             className={cn(
-              "min-w-0 flex-1 truncate text-left text-[15px] transition-colors",
+              "line-clamp-2 min-w-0 flex-1 break-words text-left text-[15px] leading-snug transition-colors sm:block sm:line-clamp-none sm:truncate",
               !done && "text-foreground",
               // Hecha hoy: se apaga un poco pero sigue legible.
               done && fresh && "text-muted-foreground",
@@ -150,19 +157,19 @@ export function TaskRow({
           </button>
         )}
 
-        {/* Viene arrastrada de días anteriores */}
+        {/* Viene arrastrada de días anteriores (oculta en móvil para no aplastar el título) */}
         {task.carriedOver && !done && (
-          <span className="flex shrink-0 items-center gap-1 rounded-full bg-carry-soft px-2 py-0.5 text-[11px] font-medium text-carry">
+          <span className="hidden shrink-0 items-center gap-1 rounded-full bg-carry-soft px-2 py-0.5 text-[11px] font-medium text-carry sm:flex">
             <RotateCcw className="size-3" />
             {carriedLabel(task.daysCarried)}
           </span>
         )}
 
-        {/* Tarea estancada: creada hace semanas/meses y sigue pendiente */}
+        {/* Tarea estancada: creada hace semanas/meses y sigue pendiente (oculta en móvil) */}
         {depth === 0 && !done && task.taskAge >= 7 && (
           <span
             className={cn(
-              "flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium",
+              "hidden shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium sm:flex",
               task.taskAge >= 30
                 ? "bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400"
                 : task.taskAge >= 14
@@ -177,10 +184,15 @@ export function TaskRow({
         )}
 
         {/* Hora planificada: pulsable para asignar o cambiar directamente.
-            Si ya tiene hora se ve siempre; si no, aparece un chip tenue al pasar el cursor. */}
+            Si ya tiene hora se ve siempre; si no, solo aparece en escritorio al pasar el cursor
+            (en móvil no debe ocupar ancho invisible). */}
         {depth === 0 && (task.plannedStart || !done) && (
           <PlanPill
-            className={task.plannedStart ? "" : "opacity-0 group-hover:opacity-100"}
+            className={
+              task.plannedStart
+                ? ""
+                : "hidden md:flex md:opacity-0 md:group-hover:opacity-100"
+            }
             currentStart={task.plannedStart}
             currentMinutes={task.plannedMinutes}
             onPlan={(startTime, durationMinutes) =>
@@ -191,7 +203,7 @@ export function TaskRow({
         )}
 
         {showDate && !task.carriedOver && (
-          <span className="shrink-0 text-[11px] text-faded">
+          <span className="hidden shrink-0 text-[11px] text-faded sm:inline">
             {shortDate(task.scheduledDate)}
           </span>
         )}
@@ -252,6 +264,14 @@ export function TaskRow({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              {mobileMeta.length > 0 && (
+                <>
+                  <DropdownMenuLabel className="sm:hidden">
+                    {mobileMeta.join(" · ")}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator className="sm:hidden" />
+                </>
+              )}
               {depth < 2 && (
                 <DropdownMenuItem
                   onSelect={() => {

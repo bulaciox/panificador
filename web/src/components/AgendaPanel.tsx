@@ -72,7 +72,7 @@ export function AgendaPanel({
           "lg:sticky lg:top-0 lg:h-screen lg:max-w-[420px] lg:shadow-none lg:transition-none",
           open
             ? "translate-x-0"
-            : "translate-x-full lg:hidden",
+            : "pointer-events-none invisible translate-x-full lg:pointer-events-auto lg:visible lg:hidden",
         )}
       >
         {/* Cabecera */}

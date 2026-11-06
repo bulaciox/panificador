@@ -10,7 +10,7 @@ const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 
 const panel =
-  "z-50 min-w-[11rem] overflow-hidden rounded-xl border border-border bg-surface p-1 text-sm shadow-lg shadow-black/5 animate-pop-in";
+  "z-50 min-w-[11rem] max-w-[calc(100vw-24px)] overflow-hidden rounded-xl border border-border bg-surface p-1 text-sm shadow-lg shadow-black/5 animate-pop-in";
 
 const item =
   "relative flex cursor-default select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-foreground outline-none transition-colors data-[highlighted]:bg-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
@@ -18,12 +18,14 @@ const item =
 function DropdownMenuContent({
   className,
   sideOffset = 6,
+  collisionPadding = 12,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn(panel, className)}
         {...props}
       />
@@ -68,11 +70,16 @@ function DropdownMenuSubTrigger({
 
 function DropdownMenuSubContent({
   className,
+  collisionPadding = 12,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
   return (
     <DropdownMenuPrimitive.Portal>
-      <DropdownMenuPrimitive.SubContent className={cn(panel, className)} {...props} />
+      <DropdownMenuPrimitive.SubContent
+        collisionPadding={collisionPadding}
+        className={cn(panel, className)}
+        {...props}
+      />
     </DropdownMenuPrimitive.Portal>
   );
 }

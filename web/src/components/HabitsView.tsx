@@ -357,7 +357,7 @@ function HabitMenu({
           variant="ghost"
           size="iconSm"
           title="Opciones del hábito"
-          className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 data-[state=open]:opacity-100"
+          className="shrink-0 transition-opacity data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
         >
           <MoreHorizontal className="size-4" />
         </Button>

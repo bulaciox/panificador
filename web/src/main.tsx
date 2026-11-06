@@ -11,6 +11,19 @@ const queryClient = new QueryClient({
   },
 });
 
+// Bloquea el zoom con pellizco (pinch-to-zoom) en iOS Safari, que ignora user-scalable=no.
+const preventZoom = (event: Event) => event.preventDefault();
+document.addEventListener("gesturestart", preventZoom, { passive: false });
+document.addEventListener("gesturechange", preventZoom, { passive: false });
+document.addEventListener("gestureend", preventZoom, { passive: false });
+document.addEventListener(
+  "touchmove",
+  (event) => {
+    if (event.touches.length > 1) event.preventDefault();
+  },
+  { passive: false },
+);
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

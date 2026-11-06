@@ -376,9 +376,9 @@ function RefocusTaskCard({
             </p>
           )}
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
-            <span>Asignada para {shortDate(task.scheduledDate)}</span>
-            <span>•</span>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground sm:gap-3">
+            <span className="hidden sm:inline">Asignada para {shortDate(task.scheduledDate)}</span>
+            <span className="hidden sm:inline">•</span>
             <span
               className={cn(
                 "flex items-center gap-1 font-semibold",
@@ -390,7 +390,10 @@ function RefocusTaskCard({
               )}
             >
               <Hourglass className="size-3" />
-              Creada hace {task.taskAge} {task.taskAge === 1 ? "día" : "días"} ({staleLabel(task.taskAge)})
+              <span className="sm:hidden">Hace {staleLabel(task.taskAge)}</span>
+              <span className="hidden sm:inline">
+                Creada hace {task.taskAge} {task.taskAge === 1 ? "día" : "días"} ({staleLabel(task.taskAge)})
+              </span>
             </span>
           </div>
 
@@ -477,7 +480,8 @@ function RefocusTaskCard({
               title="Añadir un micro-paso fácil"
             >
               <Zap className="size-3.5 text-amber-500" />
-              + Micro-paso (2 min)
+              <span className="sm:hidden">+ Micro-paso</span>
+              <span className="hidden sm:inline">+ Micro-paso (2 min)</span>
             </Button>
 
             <Button
@@ -488,7 +492,8 @@ function RefocusTaskCard({
               title="Renombrar a borrador y bajar la exigencia"
             >
               <Target className="size-3.5 text-emerald-500" />
-              Bajar el listón (Done &gt; Perfect)
+              <span className="sm:hidden">Bajar listón</span>
+              <span className="hidden sm:inline">Bajar el listón (Done &gt; Perfect)</span>
             </Button>
 
             <Button
@@ -598,8 +603,8 @@ function RefocusWizardModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-      <div className="relative w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-xl animate-pop-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-xs sm:p-4">
+      <div className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-surface p-4 shadow-xl animate-pop-in sm:p-6">
         <button
           type="button"
           onClick={onClose}

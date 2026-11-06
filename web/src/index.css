@@ -71,6 +71,9 @@
 
 html {
   color-scheme: light;
+  overflow-x: clip;
+  max-width: 100%;
+  -webkit-text-size-adjust: 100%;
 }
 
 html.gray {
@@ -83,11 +86,23 @@ html.dark {
 
 body {
   margin: 0;
+  overflow-x: clip;
+  max-width: 100%;
+  touch-action: pan-x pan-y;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Evita que Safari en iOS amplíe automáticamente la vista al pulsar un campo de texto (< 16px). */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 @keyframes pop-in {

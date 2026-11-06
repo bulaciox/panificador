@@ -100,7 +100,7 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
   const [date, setDate] = useState(todayIso());
   const [menuOpen, setMenuOpen] = useState(false);
   const [agendaOpen, setAgendaOpen] = useState(
-    () => localStorage.getItem("agendaOpen") === "true",
+    () => window.innerWidth >= 1024 && localStorage.getItem("agendaOpen") === "true",
   );
   const [habitError, setHabitError] = useState<string | null>(null);
   const [sortByPriority, setSortByPriority] = useState(
@@ -184,7 +184,7 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
 
   return (
     <FoldersProvider value={folderList}>
-      <div className="flex min-h-screen bg-background">
+      <div className="flex min-h-screen overflow-x-clip bg-background">
         <Sidebar
           view={view}
           onSelect={openView}
@@ -204,7 +204,7 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
           <div className="flex min-w-0 flex-1 flex-col">
           {/* En escritorio no hay barra superior: los controles viven en la cabecera de cada
               vista. Aquí arriba solo queda lo que el móvil necesita, con la lateral plegada. */}
-          <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-border bg-background/85 px-4 py-2 backdrop-blur md:hidden">
+          <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-border bg-background/85 px-3.5 py-2 backdrop-blur md:hidden">
             <Button
               variant="ghost"
               size="iconSm"
@@ -218,7 +218,7 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
 
           <main
             className={cn(
-              "mx-auto w-full px-5 pb-24 pt-6",
+              "mx-auto w-full px-3.5 pb-24 pt-4 sm:px-5 sm:pt-6",
               // La rejilla de hábitos necesita más ancho que una lista de tareas.
               isHabits ? "max-w-6xl" : "max-w-4xl",
             )}
@@ -430,7 +430,7 @@ function ViewHeader({
   return (
     <div className="mb-5 flex items-end gap-3">
       <div className="min-w-0 flex-1">
-        <h1 className="flex items-center gap-2.5 text-[26px] font-semibold tracking-tight">
+        <h1 className="flex items-center gap-2.5 text-[24px] font-semibold tracking-tight sm:text-[26px]">
           {dot && <span className={cn("size-3 shrink-0 rounded-full", dot)} />}
           <span className="truncate">{title}</span>
         </h1>
