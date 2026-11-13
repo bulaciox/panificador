@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 
 interface TaskCircleProps {
@@ -5,28 +8,52 @@ interface TaskCircleProps {
   /** Hecha justamente el día que se está mirando: se pinta viva, no apagada. */
   fresh: boolean;
   small?: boolean;
+  /** Estado transitorio mientras corre la micro-animación de completado. */
+  completing?: boolean;
   onToggle: () => void;
 }
 
-export function TaskCircle({ completed, fresh, small, onToggle }: TaskCircleProps) {
+export function TaskCircle({ completed, fresh, small, completing: completingProp, onToggle }: TaskCircleProps) {
+  const [localCompleting, setLocalCompleting] = useState(false);
+
+  useEffect(() => {
+    setLocalCompleting(false);
+  }, [completed]);
+
+  const isCompleting = completingProp ?? localCompleting;
+  const isDone = completed || isCompleting;
+  const isFresh = fresh || isCompleting;
+
+  const handleClick = () => {
+    if (isCompleting) return;
+    if (!completed) {
+      setLocalCompleting(true);
+      setTimeout(() => setLocalCompleting(false), 460);
+    }
+    onToggle();
+  };
+
   return (
     <button
       type="button"
       role="checkbox"
-      aria-checked={completed}
-      aria-label={completed ? "Marcar como pendiente" : "Marcar como hecha"}
-      onClick={onToggle}
+      aria-checked={isDone}
+      aria-label={isDone ? "Marcar como pendiente" : "Marcar como hecha"}
+      disabled={isCompleting}
+      onClick={handleClick}
       className={cn(
         "grid shrink-0 place-items-center rounded-full border-2 transition-colors",
         small ? "size-[18px]" : "size-[22px]",
-        !completed && "border-border bg-transparent hover:border-accent",
-        completed && fresh && "border-accent bg-accent",
-        completed && !fresh && "border-faded bg-faded",
+        !isDone && "border-border bg-transparent hover:border-accent",
+        isDone && isFresh && "border-accent bg-accent",
+        isDone && !isFresh && "border-faded bg-faded",
+        isCompleting && "animate-check-pop",
       )}
     >
-      {completed && (
-        <span
-          className={cn("rounded-full bg-surface", small ? "size-[6px]" : "size-[7px]")}
+      {isDone && (
+        <Check
+          strokeWidth={3}
+          className={cn("text-surface", small ? "size-2.5" : "size-3")}
         />
       )}
     </button>

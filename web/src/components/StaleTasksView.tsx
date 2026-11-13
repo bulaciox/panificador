@@ -289,6 +289,7 @@ function RefocusTaskCard({
   const folder = folders.find((f) => f.id === task.folderId);
   const [addingMicroStep, setAddingMicroStep] = useState(false);
   const [microStepTitle, setMicroStepTitle] = useState("");
+  const [completing, setCompleting] = useState(false);
 
   const handleAddMicroStep = (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -342,24 +343,40 @@ function RefocusTaskCard({
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-surface p-4 shadow-2xs transition-all hover:border-border/80">
+    <div
+      className={cn(
+        "overflow-hidden rounded-2xl border border-border bg-surface p-4 shadow-2xs transition-all hover:border-border/80",
+        completing && "pointer-events-none animate-task-complete",
+      )}
+    >
       {/* Cabecera de la tarea */}
       <div className="flex items-start gap-3">
         <TaskCircle
           completed={task.isCompleted}
           fresh={task.completedOnViewedDay}
-          onToggle={() =>
-            actions.toggleComplete.mutate({
-              id: task.id,
-              completed: task.isCompleted,
-              date: today,
-            })
-          }
+          completing={completing}
+          onToggle={() => {
+            if (completing) return;
+            if (!task.isCompleted) setCompleting(true);
+            actions.toggleComplete
+              .mutateAsync({
+                id: task.id,
+                completed: task.isCompleted,
+                date: today,
+              })
+              .catch(() => {})
+              .finally(() => setCompleting(false));
+          }}
         />
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[14px] font-semibold text-foreground">
+            <span
+              className={cn(
+                "text-[14px] font-semibold transition-colors",
+                completing ? "text-muted-foreground line-through" : "text-foreground",
+              )}
+            >
               {task.title}
             </span>
             {folder && (

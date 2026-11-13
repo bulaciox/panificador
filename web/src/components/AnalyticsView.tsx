@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Archive,
   Calendar,
@@ -187,6 +188,7 @@ function OldestPendingTasksPanel({
   actions?: TaskActions;
 }) {
   const folders = useFolderList();
+  const [completingId, setCompletingId] = useState<string | null>(null);
 
   return (
     <div className="flex min-w-0 flex-1 flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-xs">
@@ -212,30 +214,47 @@ function OldestPendingTasksPanel({
         <div className="flex flex-1 flex-col justify-around divide-y divide-border/50">
           {tasks.map((task) => {
             const folder = folders.find((f) => f.id === task.folderId);
+            const isCompleting = completingId === task.id;
 
             return (
               <div
                 key={task.id}
-                className="group -mx-1.5 flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-muted/30"
+                className={cn(
+                  "group -mx-1.5 flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-muted/30",
+                  isCompleting && "pointer-events-none animate-task-complete",
+                )}
               >
                 {actions && (
                   <TaskCircle
                     completed={task.isCompleted}
                     fresh={task.completedOnViewedDay}
-                    onToggle={() =>
-                      actions.toggleComplete.mutate({
-                        id: task.id,
-                        completed: task.isCompleted,
-                        date: today,
-                      })
-                    }
+                    completing={isCompleting}
+                    onToggle={() => {
+                      if (isCompleting) return;
+                      if (!task.isCompleted) setCompletingId(task.id);
+                      actions.toggleComplete
+                        .mutateAsync({
+                          id: task.id,
+                          completed: task.isCompleted,
+                          date: today,
+                        })
+                        .catch(() => {})
+                        .finally(() =>
+                          setCompletingId((current) =>
+                            current === task.id ? null : current,
+                          ),
+                        );
+                    }}
                   />
                 )}
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span
-                      className="line-clamp-2 break-words text-[12px] font-medium leading-snug text-foreground sm:block sm:line-clamp-none sm:truncate"
+                      className={cn(
+                        "line-clamp-2 break-words text-[12px] font-medium leading-snug transition-colors sm:block sm:line-clamp-none sm:truncate",
+                        isCompleting ? "text-muted-foreground line-through" : "text-foreground",
+                      )}
                       title={task.title}
                     >
                       {task.title}

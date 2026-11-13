@@ -64,7 +64,7 @@ export function useTaskActions(viewedDate: string) {
   });
 
   const toggleComplete = useMutation({
-    mutationFn: ({
+    mutationFn: async ({
       id,
       completed,
       date,
@@ -72,11 +72,23 @@ export function useTaskActions(viewedDate: string) {
       id: string;
       completed: boolean;
       date?: string;
-    }) =>
-      completed
-        ? api.uncomplete(id, date ?? viewedDate)
-        : api.complete(id, date ?? viewedDate),
-    onSuccess: refresh,
+    }) => {
+      const targetDate = date ?? viewedDate;
+      try {
+        if (completed) {
+          return await api.uncomplete(id, targetDate);
+        }
+        // Al completar, mantenemos la fila ~420 ms mientras corre la micro-animación
+        // (check + tachado + desvanecimiento) para que el usuario confirme qué tarea se marcó.
+        const [result] = await Promise.all([
+          api.complete(id, targetDate),
+          new Promise((resolve) => setTimeout(resolve, 420)),
+        ]);
+        return result;
+      } finally {
+        refresh();
+      }
+    },
   });
 
   const setFolder = useMutation({

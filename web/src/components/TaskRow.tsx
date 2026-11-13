@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Archive,
   CalendarDays,
@@ -67,10 +67,24 @@ export function TaskRow({
   const [draft, setDraft] = useState(task.title);
   const [expanded, setExpanded] = useState(true);
   const [addingChild, setAddingChild] = useState(false);
+  const [completing, setCompleting] = useState(false);
+
+  useEffect(() => {
+    setCompleting(false);
+  }, [task.isCompleted]);
 
   const priority = PRIORITY_META[task.priority];
   const done = task.isCompleted;
   const fresh = task.completedOnViewedDay;
+
+  const handleToggle = () => {
+    if (completing) return;
+    if (!done) setCompleting(true);
+    actions.toggleComplete
+      .mutateAsync({ id: task.id, completed: done })
+      .catch(() => {})
+      .finally(() => setCompleting(false));
+  };
 
   const children = sortByPriority
     ? [...task.children].sort((a, b) => b.priority - a.priority)
@@ -113,15 +127,16 @@ export function TaskRow({
         className={cn(
           "group flex items-center gap-2 rounded-lg px-1.5 py-2 transition-colors hover:bg-muted/60 sm:gap-3 sm:px-2 sm:py-[7px]",
           draggable && "sm:cursor-grab sm:active:cursor-grabbing",
+          completing && "pointer-events-none",
+          completing && depth === 0 && "animate-task-complete",
         )}
       >
         <TaskCircle
           completed={done}
           fresh={fresh}
           small={depth > 0}
-          onToggle={() =>
-            actions.toggleComplete.mutate({ id: task.id, completed: done })
-          }
+          completing={completing}
+          onToggle={handleToggle}
         />
 
         {editing ? (
@@ -145,7 +160,8 @@ export function TaskRow({
             onClick={() => setEditing(true)}
             className={cn(
               "line-clamp-2 min-w-0 flex-1 break-words text-left text-[15px] leading-snug transition-colors sm:block sm:line-clamp-none sm:truncate",
-              !done && "text-foreground",
+              !done && !completing && "text-foreground",
+              completing && "text-muted-foreground line-through",
               // Hecha hoy: se apaga un poco pero sigue legible.
               done && fresh && "text-muted-foreground",
               // Hecha otro día: tachada y aún más tenue.
