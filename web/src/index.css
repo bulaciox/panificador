@@ -7,15 +7,19 @@
   --surface: #ffffff;
   --foreground: #111114;
   --muted: #f6f6f7;
-  --muted-foreground: #8e8e93;
-  --faded: #b4b4b9;
+  --muted-foreground: #63636a;
+  --faded: #6e6e73;
   --border: #e9e9eb;
   --accent: #2a6df4;
   --accent-soft: #e8f0ff;
-  --danger: #e5484d;
-  --warning: #f0a020;
-  --carry: #b06a12;
-  --carry-soft: #fdf3e3;
+  --danger: #d9383e;
+  --danger-soft: rgba(217, 56, 62, 0.1);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.11);
+  --carry: #9a5b0c;
+  --carry-soft: rgba(154, 91, 12, 0.11);
+  --success: #047857;
+  --success-soft: rgba(4, 120, 87, 0.12);
 }
 
 .gray {
@@ -23,15 +27,19 @@
   --surface: #c4cad4;
   --foreground: #090b0e;
   --muted: #a6afbe;
-  --muted-foreground: #343a45;
-  --faded: #525a67;
+  --muted-foreground: #2e3440;
+  --faded: #3d4552;
   --border: #98a1af;
   --accent: #1d4ed8;
   --accent-soft: #b3ccf5;
-  --danger: #b91c1c;
-  --warning: #b45309;
-  --carry: #92400e;
-  --carry-soft: #fde68a;
+  --danger: #8c1616;
+  --danger-soft: rgba(185, 28, 28, 0.15);
+  --warning: #7c2d12;
+  --warning-soft: rgba(180, 83, 9, 0.16);
+  --carry: #71320a;
+  --carry-soft: rgba(146, 64, 14, 0.15);
+  --success: #065f46;
+  --success-soft: rgba(4, 120, 87, 0.16);
 }
 
 .dark {
@@ -39,15 +47,19 @@
   --surface: #17171b;
   --foreground: #f2f2f4;
   --muted: #1d1d22;
-  --muted-foreground: #8c8c94;
-  --faded: #5c5c66;
+  --muted-foreground: #9a9aa6;
+  --faded: #8a8a96;
   --border: #26262c;
   --accent: #4c8dff;
   --accent-soft: #16233c;
-  --danger: #ff6369;
+  --danger: #ff7a80;
+  --danger-soft: rgba(255, 99, 105, 0.15);
   --warning: #f5b953;
+  --warning-soft: rgba(245, 185, 83, 0.15);
   --carry: #e0a95c;
-  --carry-soft: #2a2113;
+  --carry-soft: rgba(224, 169, 92, 0.14);
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.14);
 }
 
 @theme inline {
@@ -61,9 +73,13 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-carry: var(--carry);
   --color-carry-soft: var(--carry-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
 
   --font-sans:
     -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;

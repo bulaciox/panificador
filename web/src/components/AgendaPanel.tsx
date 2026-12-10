@@ -148,7 +148,14 @@ function UnplannedRow({
   actions: TaskActions;
 }) {
   return (
-    <li className="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted/60">
+    <li
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/task-id", task.id);
+        e.dataTransfer.effectAllowed = "copy";
+      }}
+      className="flex cursor-grab items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted/60 active:cursor-grabbing"
+    >
       <span className="min-w-0 flex-1 truncate text-[14px]">{task.title}</span>
 
       <PlanPill

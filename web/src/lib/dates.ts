@@ -95,13 +95,31 @@ export function carriedLabel(days: number): string {
   return `${Math.floor(days / 30)} meses`;
 }
 
-/** "1 sem", "2 sem", "1 mes"… para indicar cuánto tiempo lleva creada la tarea. */
+/** "hoy", "2 días", "1 sem", "1 mes"… para indicar cuánto tiempo lleva creada la tarea. */
 export function staleLabel(days: number): string {
+  if (days <= 0) return "hoy";
+  if (days === 1) return "1 día";
+  if (days < 7) return `${days} días`;
   if (days < 14) return "1 sem";
   if (days < 30) return `${Math.floor(days / 7)} sem`;
   if (days < 60) return "1 mes";
   if (days < 365) return `${Math.floor(days / 30)} meses`;
   return "+1 año";
+}
+
+/**
+ * Próximo cuarto de hora a partir de ahora ("HH:mm"), acotado para que un bloque
+ * de `durationMinutes` quepa dentro del día actual sin cruzar la medianoche.
+ */
+export function nextQuarterHourTime(durationMinutes = 15): string {
+  const now = new Date();
+  const totalMinutes = now.getHours() * 60 + now.getMinutes();
+  const rounded = Math.ceil((totalMinutes + 1) / 15) * 15;
+  const maxStart = Math.max(0, 1440 - durationMinutes);
+  const clamped = Math.min(rounded, maxStart);
+  const h = Math.floor(clamped / 60);
+  const m = clamped % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
 export function staleLevel(days: number): "none" | "aging" | "stale" | "critical" {

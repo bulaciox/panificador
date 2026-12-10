@@ -130,7 +130,7 @@ export function HabitsView({
                   className={cn(
                     "mx-auto mt-0.5 grid size-[22px] place-items-center text-[13px] tabular-nums",
                     day === today
-                      ? "rounded-full bg-[#22c55e] font-semibold text-white"
+                      ? "rounded-full bg-accent font-semibold text-white"
                       : "text-foreground",
                   )}
                 >

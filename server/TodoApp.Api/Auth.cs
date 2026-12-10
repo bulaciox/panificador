@@ -37,7 +37,7 @@ public static class Auth
             HttpOnly = true,
             Secure = secure,
             SameSite = SameSiteMode.Lax,
-            MaxAge = TimeSpan.FromDays(365),
+            MaxAge = TimeSpan.FromDays(400),
             Path = "/"
         });
     }

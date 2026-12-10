@@ -39,28 +39,46 @@ export function useCounts() {
 }
 
 /**
- * Todas las acciones sobre tareas. Cualquier cambio puede afectar a varias vistas
- * (mover de día, arrastrar, archivar, cambiar de carpeta), así que se refresca todo.
+ * Todas las acciones sobre tareas, con invalidación selectiva de caché según el alcance
+ * de cada mutación y notificación de errores opcional.
  */
-export function useTaskActions(viewedDate: string) {
+export function useTaskActions(viewedDate: string, onError?: (message: string) => void) {
   const queryClient = useQueryClient();
 
-  const refresh = () => {
-    for (const key of ["day", "upcoming", "hidden", "archive", "folder", "folders", "counts", "analytics", "stale"]) {
+  const invalidate = (keys: readonly string[]) => {
+    for (const key of keys) {
       queryClient.invalidateQueries({ queryKey: [key] });
     }
   };
 
+  const handleError = (error: Error) => {
+    onError?.(error.message || "No se pudo completar la operación.");
+  };
+
+  const ALL_TASK_VIEWS = [
+    "day",
+    "upcoming",
+    "hidden",
+    "archive",
+    "folder",
+    "folders",
+    "counts",
+    "analytics",
+    "stale",
+  ] as const;
+
   const create = useMutation({
     mutationFn: (input: CreateTaskInput) =>
       api.create({ scheduledDate: viewedDate, ...input }),
-    onSuccess: refresh,
+    onSuccess: () => invalidate(["day", "upcoming", "folder", "folders", "counts", "stale"]),
+    onError: handleError,
   });
 
   const update = useMutation({
     mutationFn: ({ id, input }: { id: string; input: UpdateTaskInput }) =>
       api.update(id, input),
-    onSuccess: refresh,
+    onSuccess: () => invalidate(["day", "upcoming", "folder", "counts", "stale"]),
+    onError: handleError,
   });
 
   const toggleComplete = useMutation({
@@ -86,35 +104,55 @@ export function useTaskActions(viewedDate: string) {
         ]);
         return result;
       } finally {
-        refresh();
+        invalidate(["day", "upcoming", "folder", "folders", "counts", "analytics", "stale"]);
       }
     },
+    onError: handleError,
   });
 
   const setFolder = useMutation({
     mutationFn: ({ id, folderId }: { id: string; folderId: string | null }) =>
       api.setFolder(id, folderId),
-    onSuccess: refresh,
+    onSuccess: () => invalidate(["day", "upcoming", "folder", "folders", "counts", "stale"]),
+    onError: handleError,
   });
 
-  const archive = useMutation({ mutationFn: api.archiveTask, onSuccess: refresh });
+  const archive = useMutation({
+    mutationFn: api.archiveTask,
+    onSuccess: () => invalidate(ALL_TASK_VIEWS),
+    onError: handleError,
+  });
 
   const unarchive = useMutation({
     mutationFn: ({ id, date }: { id: string; date: string }) => api.unarchive(id, date),
-    onSuccess: refresh,
+    onSuccess: () => invalidate(ALL_TASK_VIEWS),
+    onError: handleError,
   });
 
   const hide = useMutation({
     mutationFn: ({ id, date }: { id: string; date?: string }) =>
       api.hide(id, date ?? viewedDate),
-    onSuccess: refresh,
+    onSuccess: () => invalidate(["day", "hidden", "counts"]),
+    onError: handleError,
   });
 
-  const unhide = useMutation({ mutationFn: api.unhide, onSuccess: refresh });
+  const unhide = useMutation({
+    mutationFn: api.unhide,
+    onSuccess: () => invalidate(["day", "hidden", "counts"]),
+    onError: handleError,
+  });
 
-  const remove = useMutation({ mutationFn: api.remove, onSuccess: refresh });
+  const remove = useMutation({
+    mutationFn: api.remove,
+    onSuccess: () => invalidate(ALL_TASK_VIEWS),
+    onError: handleError,
+  });
 
-  const reorder = useMutation({ mutationFn: api.reorder, onSuccess: refresh });
+  const reorder = useMutation({
+    mutationFn: api.reorder,
+    onSuccess: () => invalidate(["day", "upcoming", "folder"]),
+    onError: handleError,
+  });
 
   const plan = useMutation({
     mutationFn: ({
@@ -128,12 +166,14 @@ export function useTaskActions(viewedDate: string) {
       durationMinutes: number;
       date?: string;
     }) => api.plan(id, { startTime, durationMinutes, date }),
-    onSuccess: refresh,
+    onSuccess: () => invalidate(["day"]),
+    onError: handleError,
   });
 
   const unplan = useMutation({
     mutationFn: (id: string) => api.unplan(id),
-    onSuccess: refresh,
+    onSuccess: () => invalidate(["day"]),
+    onError: handleError,
   });
 
   return {
@@ -152,7 +192,7 @@ export function useTaskActions(viewedDate: string) {
   };
 }
 
-export function useFolderActions() {
+export function useFolderActions(onError?: (message: string) => void) {
   const queryClient = useQueryClient();
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["folders"] });
@@ -160,12 +200,18 @@ export function useFolderActions() {
     queryClient.invalidateQueries({ queryKey: ["day"] });
     queryClient.invalidateQueries({ queryKey: ["upcoming"] });
     queryClient.invalidateQueries({ queryKey: ["counts"] });
+    queryClient.invalidateQueries({ queryKey: ["stale"] });
+  };
+
+  const handleError = (error: Error) => {
+    onError?.(error.message || "No se pudo actualizar la carpeta.");
   };
 
   const create = useMutation({
     mutationFn: ({ name, color }: { name: string; color: string }) =>
       api.createFolder(name, color),
     onSuccess: refresh,
+    onError: handleError,
   });
 
   const update = useMutation({
@@ -177,9 +223,14 @@ export function useFolderActions() {
       input: { name?: string; color?: string; isExcluded?: boolean };
     }) => api.updateFolder(id, input),
     onSuccess: refresh,
+    onError: handleError,
   });
 
-  const remove = useMutation({ mutationFn: api.deleteFolder, onSuccess: refresh });
+  const remove = useMutation({
+    mutationFn: api.deleteFolder,
+    onSuccess: refresh,
+    onError: handleError,
+  });
 
   return { create, update, remove };
 }

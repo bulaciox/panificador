@@ -70,6 +70,16 @@ export function DayView({
         day={day}
       />
 
+      {completed.length > 0 && (
+        <Section
+          label={`Hechas · ${completed.length}`}
+          tasks={completed}
+          actions={actions}
+          sortByPriority={sortByPriority}
+          day={day}
+        />
+      )}
+
       {recentCarried.length > 0 && (
         <Section
           label={`Tareas de los últimos 3 días · ${recentCarried.length}`}
@@ -90,16 +100,6 @@ export function DayView({
           }
           hint="Siguen pendientes; archívalas u ocúltalas por hoy si no tocan."
           tasks={olderCarried}
-          actions={actions}
-          sortByPriority={sortByPriority}
-          day={day}
-        />
-      )}
-
-      {completed.length > 0 && (
-        <Section
-          label={`Hechas · ${completed.length}`}
-          tasks={completed}
           actions={actions}
           sortByPriority={sortByPriority}
           day={day}

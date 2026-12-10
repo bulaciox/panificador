@@ -142,6 +142,8 @@ export function TaskRow({
         {editing ? (
           <input
             autoFocus
+            name="task-title"
+            aria-label="Editar título de la tarea"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onBlur={saveTitle}
@@ -157,7 +159,10 @@ export function TaskRow({
         ) : (
           <button
             type="button"
-            onClick={() => setEditing(true)}
+            onClick={() => {
+              setDraft(task.title);
+              setEditing(true);
+            }}
             className={cn(
               "line-clamp-2 min-w-0 flex-1 break-words text-left text-[15px] leading-snug transition-colors sm:block sm:line-clamp-none sm:truncate",
               !done && !completing && "text-foreground",
@@ -187,10 +192,10 @@ export function TaskRow({
             className={cn(
               "hidden shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium sm:flex",
               task.taskAge >= 30
-                ? "bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400"
+                ? "bg-danger-soft text-danger"
                 : task.taskAge >= 14
-                  ? "bg-orange-50 text-orange-600 dark:bg-orange-950/40 dark:text-orange-400"
-                  : "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400",
+                  ? "bg-warning-soft text-warning"
+                  : "bg-carry-soft text-carry",
             )}
             title={`Creada hace ${task.taskAge} días`}
           >

@@ -396,7 +396,7 @@ function NavItem({
     <button
       type="button"
       onClick={onClick}
-      aria-label={label}
+      aria-label={collapsed ? label : undefined}
       title={collapsed ? label : undefined}
       className={cn(
         "flex items-center gap-2.5 rounded-lg text-left text-[14px] transition-colors",
@@ -445,7 +445,7 @@ function FolderItem({
       <button
         type="button"
         onClick={onSelect}
-        aria-label={folder.name}
+        aria-label={collapsed ? folder.name : undefined}
         title={folder.name + (folder.isExcluded ? " (excluida de Hoy/Futuras)" : "")}
         className={cn(
           "flex min-w-0 items-center gap-2.5 text-left text-[14px]",
@@ -459,7 +459,7 @@ function FolderItem({
           className={cn(
             "flex-1 truncate",
             active ? "font-medium text-foreground" : "text-muted-foreground",
-            folder.isExcluded && "opacity-60 italic",
+            folder.isExcluded && "opacity-80 italic",
             collapsed && "md:hidden",
           )}
         >

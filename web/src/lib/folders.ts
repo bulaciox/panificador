@@ -28,9 +28,7 @@ export function nextColor(used: string[]): string {
   return (free ?? FOLDER_COLORS[used.length % FOLDER_COLORS.length]).name;
 }
 
-const FoldersContext = createContext<Folder[]>([]);
-
-export const FoldersProvider = FoldersContext.Provider;
+export const FoldersContext = createContext<Folder[]>([]);
 
 export function useFolderList(): Folder[] {
   return useContext(FoldersContext);

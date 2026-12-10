@@ -1,21 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
-import { Menu } from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { AddTaskBar } from "@/components/AddTaskBar";
-import { AgendaPanel } from "@/components/AgendaPanel";
-import { AnalyticsView } from "@/components/AnalyticsView";
 import { ArchivePanel } from "@/components/ArchivePanel";
 import { DayHeader } from "@/components/DayHeader";
 import { DayView } from "@/components/DayView";
 import { FolderView } from "@/components/FolderView";
-import { HabitsView } from "@/components/HabitsView";
 import { LoginScreen } from "@/components/LoginScreen";
 import { Sidebar, type View } from "@/components/Sidebar";
 import { SortToggle } from "@/components/SortToggle";
-import { StaleTasksView } from "@/components/StaleTasksView";
-import { StrengthsView, strengthStreak } from "@/components/StrengthsView";
 import { UpcomingView } from "@/components/UpcomingView";
 import { Button } from "@/components/ui/button";
 import { useAnalytics, useStale } from "@/hooks/useAnalytics";
@@ -34,8 +29,25 @@ import {
 } from "@/hooks/useTasks";
 import { api, onUnauthorized } from "@/lib/api";
 import { shiftIso, todayIso } from "@/lib/dates";
-import { colorDot, FoldersProvider } from "@/lib/folders";
+import { colorDot, FoldersContext } from "@/lib/folders";
+import { strengthStreak } from "@/lib/strengths";
 import { cn } from "@/lib/utils";
+
+const AgendaPanel = lazy(() =>
+  import("@/components/AgendaPanel").then((m) => ({ default: m.AgendaPanel })),
+);
+const AnalyticsView = lazy(() =>
+  import("@/components/AnalyticsView").then((m) => ({ default: m.AnalyticsView })),
+);
+const HabitsView = lazy(() =>
+  import("@/components/HabitsView").then((m) => ({ default: m.HabitsView })),
+);
+const StaleTasksView = lazy(() =>
+  import("@/components/StaleTasksView").then((m) => ({ default: m.StaleTasksView })),
+);
+const StrengthsView = lazy(() =>
+  import("@/components/StrengthsView").then((m) => ({ default: m.StrengthsView })),
+);
 
 /**
  * Portería de la app: tema y candado. Mientras haga falta contraseña no se monta el resto,
@@ -81,11 +93,14 @@ export default function App() {
 
   if (auth.isPending) return <div className="min-h-screen bg-background" />;
 
-  if (locked) {
+  const isLocked = locked || Boolean(auth.data?.required && !auth.data?.authenticated);
+
+  if (isLocked) {
     return (
       <LoginScreen
         onEntered={() => {
           setLocked(false);
+          queryClient.setQueryData(["auth"], { required: true, authenticated: true });
           queryClient.invalidateQueries();
         }}
       />
@@ -97,18 +112,47 @@ export default function App() {
 
 function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) => void }) {
   const [view, setView] = useState<View>({ kind: "today" });
-  const [date, setDate] = useState(todayIso());
+  const [today, setToday] = useState(todayIso);
+  const [date, setDate] = useState(todayIso);
+  const todayRef = useRef(today);
+  todayRef.current = today;
   const [menuOpen, setMenuOpen] = useState(false);
   const [agendaOpen, setAgendaOpen] = useState(
     () => window.innerWidth >= 1024 && localStorage.getItem("agendaOpen") === "true",
   );
   const [habitError, setHabitError] = useState<string | null>(null);
+  const [appError, setAppError] = useState<string | null>(null);
   const [sortByPriority, setSortByPriority] = useState(
     () => localStorage.getItem("sortByPriority") === "true",
   );
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem("sidebarCollapsed") === "true",
   );
+
+  // Si la pestaña queda abierta de un día para otro, avanza "hoy" automáticamente al volver.
+  useEffect(() => {
+    const syncToday = () => {
+      const current = todayIso();
+      if (current === todayRef.current) return;
+      const previousToday = todayRef.current;
+      todayRef.current = current;
+      setToday(current);
+      setDate((prev) => (prev === previousToday ? current : prev));
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") syncToday();
+    };
+
+    window.addEventListener("focus", syncToday);
+    document.addEventListener("visibilitychange", onVisibility);
+    const interval = setInterval(syncToday, 60_000);
+    return () => {
+      window.removeEventListener("focus", syncToday);
+      document.removeEventListener("visibilitychange", onVisibility);
+      clearInterval(interval);
+    };
+  }, []);
 
   useEffect(() => {
     localStorage.setItem("sortByPriority", String(sortByPriority));
@@ -129,25 +173,30 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
     return () => clearTimeout(timer);
   }, [habitError]);
 
+  useEffect(() => {
+    if (!appError) return;
+    const timer = setTimeout(() => setAppError(null), 5000);
+    return () => clearTimeout(timer);
+  }, [appError]);
+
   const isDay = view.kind === "today";
   const isHabits = view.kind === "habits";
   const isStrengths = view.kind === "strengths";
   const isAnalytics = view.kind === "analytics";
   const isStale = view.kind === "stale";
   // Fuera de la vista de un día, lo que se crea o se completa cuenta como de hoy.
-  const viewedDate = isDay ? date : todayIso();
+  const viewedDate = isDay ? date : today;
 
   // Ventana de la rejilla de hábitos: dos semanas que terminan hoy.
   const habitDays = useMemo(() => {
-    const today = todayIso();
     return Array.from({ length: 14 }, (_, index) => shiftIso(today, index - 13));
-  }, []);
+  }, [today]);
 
   const habits = useHabits(habitDays[0], habitDays[habitDays.length - 1], isHabits);
   const habitActions = useHabitActions(setHabitError);
 
   const strengths = useStrengths(isStrengths);
-  const strengthActions = useStrengthActions();
+  const strengthActions = useStrengthActions(setAppError);
 
   const analytics = useAnalytics(isAnalytics);
   const stale = useStale(isAnalytics || isStale);
@@ -159,8 +208,8 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
   const upcoming = useUpcoming(view.kind === "upcoming");
   const archive = useArchive(view.kind === "archive");
   const folderTasks = useFolderTasks(view.kind === "folder" ? view.id : null);
-  const actions = useTaskActions(viewedDate);
-  const folderActions = useFolderActions();
+  const actions = useTaskActions(viewedDate, setAppError);
+  const folderActions = useFolderActions(setAppError);
 
   const folderList = folders.data ?? [];
   const currentFolder =
@@ -169,7 +218,7 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
   const openView = (next: View) => {
     setView(next);
     setMenuOpen(false);
-    if (next.kind === "today") setDate(todayIso());
+    if (next.kind === "today") setDate(today);
   };
 
   const showComposer = isDay || view.kind === "folder";
@@ -183,7 +232,7 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
   );
 
   return (
-    <FoldersProvider value={folderList}>
+    <FoldersContext value={folderList}>
       <div className="flex min-h-screen overflow-x-clip bg-background">
         <Sidebar
           view={view}
@@ -287,6 +336,23 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
               />
             )}
 
+            {appError && (
+              <div
+                role="alert"
+                className="mb-4 flex items-center gap-2 rounded-xl border border-danger/25 bg-danger/10 px-3 py-2 text-[13px] text-danger animate-pop-in"
+              >
+                <span className="flex-1">{appError}</span>
+                <button
+                  type="button"
+                  onClick={() => setAppError(null)}
+                  aria-label="Cerrar aviso"
+                  className="rounded p-0.5 hover:bg-danger/10"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </div>
+            )}
+
             {showComposer && (
               <div className="mb-4">
                 <AddTaskBar
@@ -347,61 +413,65 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
               />
             )}
 
-            {isStrengths && (
-              <StrengthsView
-                feed={strengths.data}
-                isLoading={strengths.isLoading}
-                actions={strengthActions}
-              />
-            )}
+            <Suspense fallback={<p className="px-2 py-8 text-sm text-muted-foreground">Cargando…</p>}>
+              {isStrengths && (
+                <StrengthsView
+                  feed={strengths.data}
+                  isLoading={strengths.isLoading}
+                  actions={strengthActions}
+                />
+              )}
 
-            {isHabits && (
-              <HabitsView
-                habits={habits.data}
-                isLoading={habits.isLoading}
-                days={habitDays}
-                today={todayIso()}
-                actions={habitActions}
-                error={habitError}
-                onDismissError={() => setHabitError(null)}
-              />
-            )}
+              {isHabits && (
+                <HabitsView
+                  habits={habits.data}
+                  isLoading={habits.isLoading}
+                  days={habitDays}
+                  today={today}
+                  actions={habitActions}
+                  error={habitError}
+                  onDismissError={() => setHabitError(null)}
+                />
+              )}
 
-            {isAnalytics && (
-              <AnalyticsView
-                data={analytics.data}
-                isLoading={analytics.isLoading}
-                today={todayIso()}
-                staleTasks={stale.data}
-                actions={actions}
-              />
-            )}
+              {isAnalytics && (
+                <AnalyticsView
+                  data={analytics.data}
+                  isLoading={analytics.isLoading}
+                  today={today}
+                  staleTasks={stale.data}
+                  actions={actions}
+                />
+              )}
 
-            {isStale && (
-              <StaleTasksView
-                tasks={stale.data}
-                isLoading={stale.isLoading}
-                today={todayIso()}
-                actions={actions}
-              />
-            )}
+              {isStale && (
+                <StaleTasksView
+                  tasks={stale.data}
+                  isLoading={stale.isLoading}
+                  today={today}
+                  actions={actions}
+                />
+              )}
+            </Suspense>
           </main>
           </div>
 
           {/* Panel de agenda: solo en la vista de un día */}
-          {isDay && (
-            <AgendaPanel
-              open={agendaOpen}
-              onClose={() => setAgendaOpen(false)}
-              day={day.data}
-              viewedDate={date}
-              today={todayIso()}
-              actions={actions}
-            />
+          {isDay && agendaOpen && (
+            <Suspense fallback={null}>
+              <AgendaPanel
+                open={agendaOpen}
+                onClose={() => setAgendaOpen(false)}
+                day={day.data}
+                viewedDate={date}
+                today={today}
+                actions={actions}
+              />
+            </Suspense>
           )}
         </div>
       </div>
-    </FoldersProvider>
+    </FoldersContext>
   );
 }
 

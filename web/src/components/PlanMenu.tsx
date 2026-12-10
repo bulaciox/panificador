@@ -21,6 +21,7 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import { DURATION_OPTIONS, durationLabel, parseTime } from "@/lib/agenda";
+import { nextQuarterHourTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 interface PlanControlsProps {
@@ -42,7 +43,7 @@ function PlanMenuBody({
   onPlan,
   onUnplan,
 }: PlanControlsProps) {
-  const [time, setTime] = useState<string>(currentStart ?? "");
+  const [time, setTime] = useState<string>(() => currentStart ?? nextQuarterHourTime(30));
   const [showCustom, setShowCustom] = useState(false);
   // Hora de fin para la duración personalizada.
   const [endTime, setEndTime] = useState<string>(() => {

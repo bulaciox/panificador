@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -15,10 +15,17 @@ interface TaskCircleProps {
 
 export function TaskCircle({ completed, fresh, small, completing: completingProp, onToggle }: TaskCircleProps) {
   const [localCompleting, setLocalCompleting] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setLocalCompleting(false);
   }, [completed]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const isCompleting = completingProp ?? localCompleting;
   const isDone = completed || isCompleting;
@@ -28,7 +35,8 @@ export function TaskCircle({ completed, fresh, small, completing: completingProp
     if (isCompleting) return;
     if (!completed) {
       setLocalCompleting(true);
-      setTimeout(() => setLocalCompleting(false), 460);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setLocalCompleting(false), 460);
     }
     onToggle();
   };

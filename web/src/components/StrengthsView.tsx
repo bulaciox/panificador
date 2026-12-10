@@ -4,7 +4,7 @@ import { Shield, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { StrengthActions } from "@/hooks/useStrengths";
 import type { StrengthFeed, StrengthLabel, StrengthNote } from "@/lib/api";
-import { longLabel, shiftIso, timeLabel, todayIso } from "@/lib/dates";
+import { longLabel, timeLabel, todayIso } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 interface StrengthsViewProps {
@@ -74,27 +74,6 @@ export function StrengthsView({ feed, isLoading, actions }: StrengthsViewProps) 
   );
 }
 
-/** Racha de días seguidos con al menos un momento apuntado, contando desde hoy o ayer. */
-export function strengthStreak(feed: StrengthFeed | undefined): number {
-  if (!feed || feed.days.length === 0) return 0;
-
-  const dates = new Set(feed.days.map((day) => day.date));
-
-  // Con shiftIso, no con Date: toISOString pasa a UTC y desplazaría el día.
-  let cursor = todayIso();
-
-  // Si hoy aún no hay nada, la racha puede seguir viva desde ayer.
-  if (!dates.has(cursor)) cursor = shiftIso(cursor, -1);
-
-  let streak = 0;
-  while (dates.has(cursor)) {
-    streak += 1;
-    cursor = shiftIso(cursor, -1);
-  }
-
-  return streak;
-}
-
 function Composer({
   labels,
   onAdd,
@@ -119,6 +98,9 @@ function Composer({
       <div className="flex items-center gap-2">
         <Shield className="size-4 shrink-0 text-faded" />
         <input
+          id="new-strength-note"
+          name="new-strength-note"
+          aria-label="¿En qué has sido fuerte hoy?"
           value={text}
           placeholder="¿En qué has sido fuerte hoy?"
           onChange={(event) => setText(event.target.value)}
@@ -222,6 +204,8 @@ function NoteRow({ note, actions }: { note: StrengthNote; actions: StrengthActio
       {editing ? (
         <input
           autoFocus
+          name="strength-note-text"
+          aria-label="Editar nota de fortaleza"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={save}
@@ -237,7 +221,10 @@ function NoteRow({ note, actions }: { note: StrengthNote; actions: StrengthActio
       ) : (
         <button
           type="button"
-          onClick={() => setEditing(true)}
+          onClick={() => {
+            setDraft(note.text);
+            setEditing(true);
+          }}
           className="min-w-0 flex-1 text-left text-[15px] leading-snug"
         >
           {note.text}

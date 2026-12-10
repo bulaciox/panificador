@@ -1,10 +1,11 @@
 /**
  * Raíl de tiempo de la agenda diaria.
  * En reposo toda la franja cabe en el alto del panel (marcas por hora). Al arrastrar
- * un bloque, la escala se amplía a intervalos de 15 min (con scroll y anclaje) y vuelve
- * a la vista de horas al soltar. Dos bloques solapados se pintan en columnas.
+ * un bloque, la escala se amplía a intervalos de 15 min (con scroll anclado al punto
+ * agarrado) y vuelve a la vista de horas al soltar. Dos bloques solapados se pintan en columnas.
  */
-import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { X } from "lucide-react";
 
 import { TaskCircle } from "@/components/TaskCircle";
 import type { TaskActions } from "@/hooks/useTasks";
@@ -23,6 +24,7 @@ import {
   parseTime,
   type Block,
 } from "@/lib/agenda";
+import { nextQuarterHourTime } from "@/lib/dates";
 import { habitColor } from "@/lib/habits";
 import { useFolderList } from "@/lib/folders";
 import { cn } from "@/lib/utils";
@@ -33,6 +35,8 @@ const SNAP_MIN = 15;
 const CONTENT_GAP = 10; // px de separación entre la línea vertical y los bloques
 /** Padding vertical del contenedor de scroll (py-4 arriba y abajo). */
 const VIEWPORT_PADDING = 28;
+/** Movimiento mínimo en px antes de considerar un clic como arrastre. */
+const DRAG_THRESHOLD_PX = 4;
 
 interface AgendaTimelineProps {
   tasks: Task[];
@@ -43,6 +47,11 @@ interface AgendaTimelineProps {
   viewportHeight: number;
   /** Cuando se suelta una tarea desde la lista sobre el raíl. */
   onDropTask: (taskId: string, startMinute: number) => void;
+}
+
+interface PendingPlan {
+  startMinute: number;
+  durationMinutes: number;
 }
 
 export function AgendaTimeline({
@@ -58,52 +67,91 @@ export function AgendaTimeline({
   const isToday = viewedDate === today;
 
   const [activeAnchor, setActiveAnchor] = useState<number | null>(null);
-  // Mientras `exiting=true` mantenemos la escala de zoom para que el bloque pueda
-  // animar hasta su posición final antes de que el raíl se contraiga a idle.
   const [exiting, setExiting] = useState(false);
   const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const active = activeAnchor !== null || exiting;
 
+  // Vista previa optimista local mientras la mutación /plan termina, evitando que el bloque
+  // rebote a su hora antigua al soltar.
+  const [pendingPlans, setPendingPlans] = useState<Record<string, PendingPlan>>({});
+
   // Minuto bajo el cursor durante un drag externo (null = sin drag).
   const [dropMinute, setDropMinute] = useState<number | null>(null);
+  const [emptyDragOver, setEmptyDragOver] = useState(false);
   const contentRef = useRef<HTMLDivElement | null>(null);
 
-  // Solo las tareas raíz con hora planificada. Las subtareas no se muestran en el raíl.
-  // Usamos != null (débil) para descartar tanto null como undefined (datos cacheados sin el campo).
-  const planned = tasks.filter((t) => t.parentId === null && t.plannedStart != null);
+  const [nowTick, setNowTick] = useState<number>(() => nowMinute());
 
-  const rawBlocks = planned.map((t) => ({
-    id: t.id,
-    title: t.title,
-    folderId: t.folderId,
-    startMinute: parseTime(t.plannedStart!),
-    endMinute: parseTime(t.plannedStart!) + (t.plannedMinutes ?? 30),
-    isCompleted: t.isCompleted,
-    completedOnViewedDay: t.completedOnViewedDay,
-  }));
+  // Limpia overrides optimistas cuando el servidor ya ha reflejado los nuevos valores.
+  useEffect(() => {
+    setPendingPlans((prev) => {
+      const entries = Object.entries(prev);
+      if (entries.length === 0) return prev;
+      let changed = false;
+      const next: Record<string, PendingPlan> = {};
+      for (const [id, pending] of entries) {
+        const task = tasks.find((t) => t.id === id);
+        const matchesServer =
+          task?.plannedStart === formatTime(pending.startMinute) &&
+          task?.plannedMinutes === pending.durationMinutes;
+        if (matchesServer || !task) {
+          changed = true;
+        } else {
+          next[id] = pending;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [tasks]);
 
-  const blocks = useMemo(() => assignColumns(rawBlocks), [JSON.stringify(rawBlocks)]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!isToday) return;
+    setNowTick(nowMinute());
+    const id = setInterval(() => setNowTick(nowMinute()), 60_000);
+    return () => clearInterval(id);
+  }, [isToday]);
 
-  const now = isToday ? nowMinute() : null;
+  useEffect(() => {
+    return () => {
+      if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
+    };
+  }, []);
 
-  // Dos ventanas: la ajustada reparte el alto del panel solo entre las horas con tareas;
-  // la amplia (día completo) reaparece en cuanto hay un arrastre, para poder colocar a
-  // cualquier hora sin quedarse sin lienzo.
-  const idleWin = useMemo(
-    () => agendaWindow(blocks, now),
-    [JSON.stringify(blocks), now], // eslint-disable-line react-hooks/exhaustive-deps
+  // Solo las tareas raíz con hora planificada (o con override optimista en curso).
+  const planned = useMemo(
+    () =>
+      tasks.filter(
+        (t) => t.parentId === null && (t.plannedStart != null || pendingPlans[t.id] != null),
+      ),
+    [tasks, pendingPlans],
   );
-  const wideWin = useMemo(
-    () => dragWindow(blocks, now),
-    [JSON.stringify(blocks), now], // eslint-disable-line react-hooks/exhaustive-deps
-  );
 
-  // Ventana amplia mientras se mueve un bloque (active) o se suelta una tarea de la lista.
+  const blocks = useMemo(() => {
+    const rawBlocks = planned.map((t) => {
+      const override = pendingPlans[t.id];
+      const startMinute = override ? override.startMinute : parseTime(t.plannedStart!);
+      const durationMinutes = override ? override.durationMinutes : (t.plannedMinutes ?? 30);
+      return {
+        id: t.id,
+        title: t.title,
+        folderId: t.folderId,
+        startMinute,
+        endMinute: startMinute + durationMinutes,
+        isCompleted: t.isCompleted,
+        completedOnViewedDay: t.completedOnViewedDay,
+      };
+    });
+    return assignColumns(rawBlocks);
+  }, [planned, pendingPlans]);
+
+  const now = isToday ? nowTick : null;
+
+  const idleWin = useMemo(() => agendaWindow(blocks, now), [blocks, now]);
+  const wideWin = useMemo(() => dragWindow(blocks, now), [blocks, now]);
+
   const wide = active || dropMinute !== null;
   const win = wide ? wideWin : idleWin;
 
-  // Densidad: en reposo se ajusta al alto del panel; al arrastrar un bloque, escala fija
-  // de zoom (nunca menor que la de reposo, para que ampliar no encoja el raíl).
   const availableHeight = viewportHeight - VIEWPORT_PADDING;
   const tightPxPerMin = fitPxPerMin(idleWin.end - idleWin.start, availableHeight);
   const widePxPerMin = fitPxPerMin(wideWin.end - wideWin.start, availableHeight);
@@ -115,30 +163,27 @@ export function AgendaTimeline({
 
   const scale = useMemo(
     () => buildScale(blocks, pxPerMin, win),
-    [JSON.stringify(blocks), pxPerMin, win], // eslint-disable-line react-hooks/exhaustive-deps
+    [blocks, pxPerMin, win],
   );
 
-  // Al entrar en zoom, fijamos scrollTop para que el minuto agarrado no salte de sitio.
-  // Cada lado usa su propia ventana: se venía de la ajustada y se pasa a la amplia.
+  // Al entrar en zoom, conservamos la posición visual exacta en pantalla del minuto agarrado,
+  // teniendo en cuenta el scrollTop que ya tuviera el panel.
   useLayoutEffect(() => {
     const scroller = scrollRef.current;
     if (!scroller || activeAnchor === null) return;
-    const fromY = (activeAnchor - idleWin.start) * tightPxPerMin;
-    const toY = (activeAnchor - wideWin.start) * pxPerMin;
-    scroller.scrollTop = Math.max(0, toY - fromY);
+    const prevViewportOffset =
+      (activeAnchor - idleWin.start) * tightPxPerMin - scroller.scrollTop;
+    const nextContentY = (activeAnchor - wideWin.start) * pxPerMin;
+    scroller.scrollTop = Math.max(0, nextContentY - prevViewportOffset);
   }, [activeAnchor]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Arranca la fase de salida: mantiene el zoom 220ms mientras el bloque anima,
-  // luego lo apaga y el raíl se contrae a idle.
   const startExit = () => {
     setActiveAnchor(null);
     setExiting(true);
     if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
-    exitTimerRef.current = setTimeout(() => setExiting(false), 350);
+    exitTimerRef.current = setTimeout(() => setExiting(false), 260);
   };
 
-  // Etiquetas del raíl: cada hora en reposo, cada 15 min al ampliar. Se descartan
-  // las que caerían demasiado juntas para no amontonarse.
   const railLabels = useMemo(() => {
     const MIN_LABEL_GAP_PX = 16;
     const step = active ? 15 : 60;
@@ -156,33 +201,77 @@ export function AgendaTimeline({
   }, [scale, active]);
 
   // Calcula el minuto (snap 15) a partir de un clientY sobre el raíl.
+  // `rect.top` ya refleja el scroll del contenedor padre, así que NO se suma scrollTop.
   const minuteFromClientY = (clientY: number): number => {
     const rect = contentRef.current?.getBoundingClientRect();
-    const scrollTop = scrollRef.current?.scrollTop ?? 0;
-    if (!rect) return scale.windowStart;
-    const relY = clientY - rect.top + scrollTop;
+    if (!rect || pxPerMin <= 0) return scale.windowStart;
+    const relY = clientY - rect.top;
     const raw = relY / pxPerMin + scale.windowStart;
-    return Math.max(scale.windowStart, Math.min(scale.windowEnd - 30, Math.round(raw / 15) * 15));
+    return Math.max(
+      scale.windowStart,
+      Math.min(scale.windowEnd - 30, Math.round(raw / SNAP_MIN) * SNAP_MIN),
+    );
+  };
+
+  const handleReschedule = (id: string, startMinute: number, durationMinutes: number) => {
+    setPendingPlans((prev) => ({
+      ...prev,
+      [id]: { startMinute, durationMinutes },
+    }));
+    actions.plan.mutate(
+      {
+        id,
+        startTime: formatTime(startMinute),
+        durationMinutes,
+        date: viewedDate,
+      },
+      {
+        onError: () => {
+          setPendingPlans((prev) => {
+            const next = { ...prev };
+            delete next[id];
+            return next;
+          });
+        },
+      },
+    );
   };
 
   if (planned.length === 0) {
     return (
       <div
-        className="relative flex flex-col items-center justify-center py-16 text-center"
-        onDragOver={(e) => e.preventDefault()}
+        className={cn(
+          "relative flex flex-col items-center justify-center rounded-xl border border-dashed px-4 py-14 text-center transition-colors",
+          emptyDragOver
+            ? "border-accent bg-accent-soft/40"
+            : "border-border/80 bg-transparent",
+        )}
+        onDragOver={(e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "copy";
+          setEmptyDragOver(true);
+        }}
+        onDragLeave={() => setEmptyDragOver(false)}
         onDrop={(e) => {
           e.preventDefault();
+          setEmptyDragOver(false);
           const taskId = e.dataTransfer.getData("text/task-id");
           if (!taskId) return;
-          const minute = minuteFromClientY(e.clientY);
-          onDropTask(taskId, minute);
+          // Sin bloques previos no hay escala visible: colocamos en el próximo cuarto de hora.
+          const defaultMinute = parseTime(nextQuarterHourTime(30));
+          onDropTask(taskId, defaultMinute);
         }}
       >
-        <p className="text-sm text-muted-foreground">Aún no hay bloques planificados.</p>
+        <p className="text-sm text-muted-foreground">
+          {emptyDragOver
+            ? "Suelta para planificar 30 min"
+            : "Aún no hay bloques planificados."}
+        </p>
         <p className="mt-1 text-[13px] text-faded">
           Usa{" "}
           <span className="font-medium text-foreground">⋯ → Planificar…</span> en
-          cualquier tarea de la lista, o <span className="font-medium text-foreground">arrástrala aquí</span>.
+          cualquier tarea, o{" "}
+          <span className="font-medium text-foreground">arrástrala aquí</span>.
         </p>
       </div>
     );
@@ -193,8 +282,7 @@ export function AgendaTimeline({
       className="relative"
       style={{
         height: scale.totalHeight,
-        // Fase 2: el raíl se encoge suavemente a idle después de que el bloque ya animó.
-        transition: !active ? "height 600ms cubic-bezier(0.25,0.46,0.45,0.94)" : undefined,
+        transition: !active ? "height 420ms cubic-bezier(0.25,0.46,0.45,0.94)" : undefined,
       }}
     >
       {/* ── Etiquetas de hora ───────────────────────────────────────── */}
@@ -227,18 +315,22 @@ export function AgendaTimeline({
           setDropMinute(minuteFromClientY(e.clientY));
         }}
         onDragLeave={(e) => {
-          // `dragleave` también salta al entrar en un hijo (un bloque, un hueco). Solo
-          // se apaga cuando el cursor sale de verdad de la capa de contenido, para que
-          // ni el indicador ni la ventana amplia parpadeen a mitad del arrastre.
           if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
           setDropMinute(null);
         }}
         onDrop={(e) => {
           e.preventDefault();
           const taskId = e.dataTransfer.getData("text/task-id");
-          if (!taskId) { setDropMinute(null); return; }
+          if (!taskId) {
+            setDropMinute(null);
+            return;
+          }
           const minute = minuteFromClientY(e.clientY);
           setDropMinute(null);
+          setPendingPlans((prev) => ({
+            ...prev,
+            [taskId]: { startMinute: minute, durationMinutes: 30 },
+          }));
           onDropTask(taskId, minute);
         }}
       >
@@ -251,12 +343,10 @@ export function AgendaTimeline({
           return (
             <div
               key={`gap-${gap.startMinute}`}
-              className="absolute left-0 right-0 flex items-center pl-2"
+              className="pointer-events-none absolute left-0 right-0 flex items-center pl-2"
               style={{ top: topPx, height: heightPx }}
             >
-              {label && (
-                <span className="text-[12px] text-faded">{label}</span>
-              )}
+              {label && <span className="text-[12px] text-faded">{label}</span>}
             </div>
           );
         })}
@@ -281,13 +371,10 @@ export function AgendaTimeline({
           const heightPx = Math.max(24, scale.y(block.endMinute) - topPx - 2);
           const folder = folders.find((f) => f.id === block.folderId);
 
-          // Ancho: los bloques de un grupo comparten el ancho disponible.
-          // Un pequeño canalón entre columnas para que no se toquen.
           const gutter = block.cols > 1 ? 4 : 0;
           const colWidthPct = 100 / block.cols;
           const leftPct = block.col * colWidthPct;
 
-          // Color del bloque: tomar el de la carpeta si existe, si no gris.
           const colorName = folder?.color;
           const alpha = block.isCompleted ? 0.25 : 0.18;
           const c = colorName ? habitColor(colorName) : null;
@@ -303,6 +390,7 @@ export function AgendaTimeline({
               key={block.id}
               block={block}
               task={task}
+              scaleY={scale.y}
               topPx={topPx}
               heightPx={heightPx}
               leftStyle={`calc(${leftPct}% + ${gutter / 2}px)`}
@@ -324,13 +412,9 @@ export function AgendaTimeline({
                   completed: block.isCompleted,
                 })
               }
+              onUnplan={() => actions.unplan.mutate(block.id)}
               onReschedule={(startMinute, durationMinutes) =>
-                actions.plan.mutate({
-                  id: block.id,
-                  startTime: formatTime(startMinute),
-                  durationMinutes,
-                  date: viewedDate,
-                })
+                handleReschedule(block.id, startMinute, durationMinutes)
               }
             />
           );
@@ -356,14 +440,16 @@ export function AgendaTimeline({
 /**
  * Un bloque de la agenda, arrastrable con tres zonas:
  *  - Borde superior  → cambia la hora de inicio (mantiene el fin).
- *  - Cuerpo (centro)  → mueve el bloque entero (mantiene la duración).
+ *  - Cuerpo (centro) → mueve el bloque entero (mantiene la duración).
  *  - Borde inferior  → cambia la duración (mantiene el inicio).
- * El arrastre usa la densidad actual (pxPerMin) con snap a 15 min. Al empezar avisa
- * al padre (zoom) y hace auto-scroll si se acerca a los bordes del panel.
+ *
+ * Incluye umbral de 4px para evitar zoom accidental al hacer clic, auto-scroll continuo
+ * con requestAnimationFrame cerca de los bordes y vista previa magnética al grid de 15 min.
  */
 function AgendaBlock({
   block,
   task,
+  scaleY,
   topPx,
   heightPx,
   leftStyle,
@@ -376,10 +462,12 @@ function AgendaBlock({
   onDragStart,
   onDragEnd,
   onToggle,
+  onUnplan,
   onReschedule,
 }: {
   block: Block;
   task: Task;
+  scaleY: (minute: number) => number;
   topPx: number;
   heightPx: number;
   leftStyle: string;
@@ -392,6 +480,7 @@ function AgendaBlock({
   onDragStart: () => void;
   onDragEnd: () => void;
   onToggle: () => void;
+  onUnplan: () => void;
   onReschedule: (startMinute: number, durationMinutes: number) => void;
 }) {
   const duration = block.endMinute - block.startMinute;
@@ -399,13 +488,29 @@ function AgendaBlock({
     kind: "move" | "top" | "bottom";
     dy: number;
   } | null>(null);
-  const startYRef = useRef(0);
-  // scrollTop en el primer movimiento (tras el anclaje del zoom), para no contar el salto.
-  const startScrollRef = useRef<number | null>(null);
+
+  const sessionRef = useRef<{
+    kind: "move" | "top" | "bottom";
+    pointerId: number;
+    startY: number;
+    lastClientY: number;
+    startScroll: number | null;
+    activated: boolean;
+    rafId: number | null;
+  } | null>(null);
+
+  const stopAutoScroll = () => {
+    const s = sessionRef.current;
+    if (s?.rafId != null) {
+      cancelAnimationFrame(s.rafId);
+      s.rafId = null;
+    }
+  };
+
+  useEffect(() => stopAutoScroll, []);
 
   const snap = (min: number) => Math.round(min / SNAP_MIN) * SNAP_MIN;
 
-  // Vista previa mientras se arrastra.
   let previewStart = block.startMinute;
   let previewDuration = duration;
   if (drag) {
@@ -418,50 +523,113 @@ function AgendaBlock({
         Math.min(Math.min(720, 1440 - block.startMinute), duration + deltaMin),
       );
     } else {
-      // top: el fin queda fijo, cambia el inicio (y por tanto la duración).
       const minStart = Math.max(0, block.endMinute - 720);
-      previewStart = Math.max(minStart, Math.min(block.endMinute - SNAP_MIN, block.startMinute + deltaMin));
+      previewStart = Math.max(
+        minStart,
+        Math.min(block.endMinute - SNAP_MIN, block.startMinute + deltaMin),
+      );
       previewDuration = block.endMinute - previewStart;
     }
   }
 
+  const updateDragFromPointer = (clientY: number) => {
+    const session = sessionRef.current;
+    if (!session || !session.activated) return;
+    const scroller = scrollRef.current;
+    if (scroller && session.startScroll === null) {
+      session.startScroll = scroller.scrollTop;
+    }
+    const scrollDelta = scroller
+      ? scroller.scrollTop - (session.startScroll ?? scroller.scrollTop)
+      : 0;
+    const dy = clientY - session.startY + scrollDelta;
+    setDrag({ kind: session.kind, dy });
+  };
+
+  const ensureAutoScrollLoop = () => {
+    const session = sessionRef.current;
+    if (!session || session.rafId != null) return;
+
+    const tick = () => {
+      const s = sessionRef.current;
+      const scroller = scrollRef.current;
+      if (!s || !s.activated || !scroller) {
+        if (s) s.rafId = null;
+        return;
+      }
+
+      const rect = scroller.getBoundingClientRect();
+      const EDGE = 44;
+      const SPEED = 8;
+      let delta = 0;
+      if (s.lastClientY < rect.top + EDGE) delta = -SPEED;
+      else if (s.lastClientY > rect.bottom - EDGE) delta = SPEED;
+
+      if (delta !== 0) {
+        const prevTop = scroller.scrollTop;
+        scroller.scrollTop += delta;
+        if (scroller.scrollTop !== prevTop) {
+          updateDragFromPointer(s.lastClientY);
+        }
+        s.rafId = requestAnimationFrame(tick);
+      } else {
+        s.rafId = null;
+      }
+    };
+
+    session.rafId = requestAnimationFrame(tick);
+  };
+
   const begin = (kind: "move" | "top" | "bottom") => (e: React.PointerEvent) => {
-    if (block.isCompleted) return;
+    if (block.isCompleted || e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    startYRef.current = e.clientY;
-    startScrollRef.current = null; // se captura en el primer move, ya con el zoom anclado
-    onDragStart();
-    setDrag({ kind, dy: 0 });
+    sessionRef.current = {
+      kind,
+      pointerId: e.pointerId,
+      startY: e.clientY,
+      lastClientY: e.clientY,
+      startScroll: null,
+      activated: false,
+      rafId: null,
+    };
   };
 
   const onMove = (e: React.PointerEvent) => {
-    const scroller = scrollRef.current;
-    // Auto-scroll al acercarse a los bordes del panel.
-    if (scroller) {
-      const rect = scroller.getBoundingClientRect();
-      const EDGE = 44;
-      const SPEED = 12;
-      if (e.clientY < rect.top + EDGE) scroller.scrollTop -= SPEED;
-      else if (e.clientY > rect.bottom - EDGE) scroller.scrollTop += SPEED;
-      if (startScrollRef.current === null) startScrollRef.current = scroller.scrollTop;
+    const session = sessionRef.current;
+    if (!session || session.pointerId !== e.pointerId) return;
+
+    session.lastClientY = e.clientY;
+
+    if (!session.activated) {
+      if (Math.abs(e.clientY - session.startY) < DRAG_THRESHOLD_PX) return;
+      session.activated = true;
+      onDragStart();
+      setDrag({ kind: session.kind, dy: e.clientY - session.startY });
+      return;
     }
-    const scrollDelta = scroller
-      ? scroller.scrollTop - (startScrollRef.current ?? scroller.scrollTop)
-      : 0;
-    const dy = e.clientY - startYRef.current + scrollDelta;
-    setDrag((d) => (d ? { ...d, dy } : d));
+
+    updateDragFromPointer(e.clientY);
+    ensureAutoScrollLoop();
   };
 
-  const onEnd = () => {
-    if (drag) {
+  const onEnd = (e: React.PointerEvent) => {
+    const session = sessionRef.current;
+    if (!session || session.pointerId !== e.pointerId) return;
+
+    stopAutoScroll();
+    const wasActivated = session.activated;
+    sessionRef.current = null;
+
+    if (wasActivated && drag) {
       const changed =
         previewStart !== block.startMinute || previewDuration !== duration;
       if (changed) onReschedule(previewStart, previewDuration);
     }
+
     setDrag(null);
-    onDragEnd();
+    if (wasActivated) onDragEnd();
   };
 
   const dragHandlers = {
@@ -471,37 +639,31 @@ function AgendaBlock({
     style: { touchAction: "none" as const },
   };
 
-  // Geometría con la vista previa aplicada.
-  const translateY =
-    drag?.kind === "move" || drag?.kind === "top" ? drag.dy : 0;
-  const liveHeight =
-    drag?.kind === "bottom"
-      ? Math.max(24, heightPx + drag.dy)
-      : drag?.kind === "top"
-        ? Math.max(24, heightPx - drag.dy)
-        : heightPx;
-
   const dragging = drag !== null;
+  // Vista previa ajustada al grid de 15 min y acotada al raíl para que lo que ves sea exacto.
+  const liveTop = dragging ? scaleY(previewStart) : topPx;
+  const liveHeight = dragging
+    ? Math.max(24, scaleY(previewStart + previewDuration) - liveTop - 2)
+    : heightPx;
   const compact = liveHeight < 46;
 
   return (
     <div
       className={cn(
-        "absolute isolate overflow-hidden rounded-lg border border-border transition-shadow",
+        "group/block absolute isolate overflow-hidden rounded-lg border border-border transition-shadow",
         !hasColor && "border-border bg-muted",
         block.isCompleted && "opacity-60",
         dragging && "z-20 shadow-lg ring-2 ring-accent/50",
       )}
       style={{
-        top: topPx,
+        top: liveTop,
         height: liveHeight,
         left: leftStyle,
         width: widthStyle,
-        transform: translateY ? `translateY(${translateY}px)` : undefined,
-        // Fase 1: el bloque anima hacia su nueva posición en la escala de zoom (ease-out suave).
-        transition: animate && !dragging
-          ? "top 0.22s cubic-bezier(0.25,0.46,0.45,0.94), height 0.22s cubic-bezier(0.25,0.46,0.45,0.94)"
-          : undefined,
+        transition:
+          animate && !dragging
+            ? "top 0.2s cubic-bezier(0.25,0.46,0.45,0.94), height 0.2s cubic-bezier(0.25,0.46,0.45,0.94)"
+            : undefined,
         ...bgStyle,
       }}
     >
@@ -519,7 +681,7 @@ function AgendaBlock({
             <p className="truncate text-[10px] tabular-nums text-muted-foreground">
               {dragging
                 ? blockLabel(formatTime(previewStart), previewDuration)
-                : blockLabel(task.plannedStart!, duration)}
+                : blockLabel(formatTime(block.startMinute), duration)}
             </p>
           )}
           <p
@@ -532,10 +694,22 @@ function AgendaBlock({
             {task.title}
           </p>
         </div>
+
         <div
-          className="relative z-10 mt-0.5 shrink-0"
+          className="relative z-10 mt-0.5 flex shrink-0 items-center gap-1"
           onPointerDown={(e) => e.stopPropagation()}
         >
+          {!dragging && (
+            <button
+              type="button"
+              onClick={onUnplan}
+              title="Quitar de la agenda"
+              aria-label={`Quitar ${task.title} de la agenda`}
+              className="rounded p-0.5 text-muted-foreground transition-opacity hover:bg-background/60 hover:text-foreground [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/block:opacity-100"
+            >
+              <X className="size-3" />
+            </button>
+          )}
           <TaskCircle
             completed={block.isCompleted}
             fresh={block.completedOnViewedDay}
@@ -545,11 +719,11 @@ function AgendaBlock({
         </div>
       </div>
 
-      {/* Bordes: redimensionar (no cubren la esquina del círculo) */}
+      {/* Bordes: redimensionar (no cubren los botones de la esquina derecha) */}
       {!block.isCompleted && (
         <>
           <div
-            className="absolute left-0 right-9 top-0 h-2 cursor-ns-resize"
+            className="absolute left-0 right-14 top-0 h-2 cursor-ns-resize"
             onPointerDown={begin("top")}
             {...dragHandlers}
           />

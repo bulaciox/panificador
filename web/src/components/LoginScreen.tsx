@@ -43,6 +43,9 @@ export function LoginScreen({ onEntered }: LoginScreenProps) {
         </div>
 
         <input
+          id="login-password"
+          name="password"
+          aria-label="Contraseña"
           autoFocus
           type="password"
           value={password}
