@@ -199,7 +199,7 @@ export function PlanPill({
               : "Poner hora"
           }
           className={cn(
-            "flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] tabular-nums transition-colors",
+            "flex shrink-0 items-center gap-1 rounded-[4px] px-1.5 py-0.5 font-mono text-[11px] tabular-nums transition-colors",
             currentStart
               ? "bg-accent-soft text-accent hover:bg-accent/20"
               : "text-muted-foreground hover:bg-muted hover:text-foreground",

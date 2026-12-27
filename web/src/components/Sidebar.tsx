@@ -101,7 +101,7 @@ export function Sidebar({
         )}
       >
         <div className={cn("flex items-center gap-2 px-4 py-4", collapsed && "md:justify-center md:px-2")}>
-          <span className={cn("flex-1 text-[15px] font-semibold tracking-tight truncate", collapsed && "md:hidden")}>
+          <span className={cn("flex-1 truncate font-serif text-[18px] font-medium tracking-[-0.015em]", collapsed && "md:hidden")}>
             Panificador
           </span>
           <Button variant="ghost" size="iconSm" className="md:hidden" onClick={onClose}>
@@ -175,7 +175,7 @@ export function Sidebar({
         {collapsed && <div className="my-2 hidden md:block border-t border-border mx-2" />}
 
         <div className={cn("mt-6 flex items-center gap-1 px-4 pb-1", collapsed && "md:hidden")}>
-          <span className="flex-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <span className="flex-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
             Carpetas
           </span>
           <Button
@@ -296,18 +296,18 @@ export function Sidebar({
             </DropdownMenu>
           ) : (
             <div className="flex flex-col gap-1">
-              <span className="px-1 text-[10px] font-semibold uppercase tracking-wider text-faded">
+              <span className="px-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-faded">
                 Tema
               </span>
-              <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted/60 p-1 border border-border/50">
+              <div className="grid grid-cols-3 gap-1 rounded-md border border-border bg-muted/60 p-0.5">
                 <button
                   type="button"
                   onClick={() => onSetTheme("light")}
                   className={cn(
-                    "flex items-center justify-center gap-1 rounded-md py-1 text-[11px] font-medium transition-all cursor-pointer",
+                    "flex items-center justify-center gap-1 rounded-[4px] py-1 text-[11px] font-medium transition-colors cursor-pointer",
                     theme === "light"
-                      ? "bg-surface text-foreground font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
+                      ? "border border-border bg-surface text-foreground font-medium"
+                      : "border border-transparent text-muted-foreground hover:text-foreground",
                   )}
                   title="Tema claro"
                 >
@@ -318,10 +318,10 @@ export function Sidebar({
                   type="button"
                   onClick={() => onSetTheme("gray")}
                   className={cn(
-                    "flex items-center justify-center gap-1 rounded-md py-1 text-[11px] font-medium transition-all cursor-pointer",
+                    "flex items-center justify-center gap-1 rounded-[4px] py-1 text-[11px] font-medium transition-colors cursor-pointer",
                     theme === "gray"
-                      ? "bg-surface text-foreground font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
+                      ? "border border-border bg-surface text-foreground font-medium"
+                      : "border border-transparent text-muted-foreground hover:text-foreground",
                   )}
                   title="Tema gris intermedio"
                 >
@@ -332,10 +332,10 @@ export function Sidebar({
                   type="button"
                   onClick={() => onSetTheme("dark")}
                   className={cn(
-                    "flex items-center justify-center gap-1 rounded-md py-1 text-[11px] font-medium transition-all cursor-pointer",
+                    "flex items-center justify-center gap-1 rounded-[4px] py-1 text-[11px] font-medium transition-colors cursor-pointer",
                     theme === "dark"
-                      ? "bg-surface text-foreground font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
+                      ? "border border-border bg-surface text-foreground font-medium"
+                      : "border border-transparent text-muted-foreground hover:text-foreground",
                   )}
                   title="Tema oscuro"
                 >
@@ -399,17 +399,18 @@ function NavItem({
       aria-label={collapsed ? label : undefined}
       title={collapsed ? label : undefined}
       className={cn(
-        "flex items-center gap-2.5 rounded-lg text-left text-[14px] transition-colors",
+        "flex items-center gap-2.5 rounded-md border text-left text-[14px] transition-colors",
         collapsed ? "px-2.5 py-1.5 md:px-0 md:justify-center" : "px-2.5 py-1.5",
-        active ? "bg-surface font-medium text-foreground shadow-sm" : "hover:bg-muted",
-        !active && "text-muted-foreground",
+        active
+          ? "border-border bg-surface font-medium text-foreground"
+          : "border-transparent text-muted-foreground hover:bg-muted",
         className,
       )}
     >
       <span className={cn(active && !muted && "text-accent")}>{icon}</span>
       <span className={cn("flex-1 truncate", collapsed && "md:hidden")}>{label}</span>
       {count !== undefined && count > 0 && (
-        <span className={cn("text-[12px] tabular-nums text-faded", collapsed && "md:hidden")}>{count}</span>
+        <span className={cn("font-mono text-[11px] tabular-nums text-faded", collapsed && "md:hidden")}>{count}</span>
       )}
     </button>
   );
@@ -437,9 +438,9 @@ function FolderItem({
   return (
     <div
       className={cn(
-        "group flex items-center rounded-lg transition-colors",
+        "group flex items-center rounded-md border transition-colors",
         collapsed ? "pr-0 md:justify-center" : "pr-1",
-        active ? "bg-surface shadow-sm" : "hover:bg-muted",
+        active ? "border-border bg-surface" : "border-transparent hover:bg-muted",
       )}
     >
       <button
@@ -471,7 +472,7 @@ function FolderItem({
           </span>
         )}
         {folder.pending > 0 && (
-          <span className={cn("text-[12px] tabular-nums text-faded", collapsed && "md:hidden")}>
+          <span className={cn("font-mono text-[11px] tabular-nums text-faded", collapsed && "md:hidden")}>
             {folder.pending}
           </span>
         )}

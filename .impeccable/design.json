@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T23:05:00Z",
+  "title": "Design System: Panificador",
+  "extensions": {
+    "colorMeta": {
+      "cotton-paper": {
+        "role": "neutral",
+        "displayName": "Cotton Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#18181b",
+          "#3f3f46",
+          "#63636a",
+          "#8a8a96",
+          "#b5b5bd",
+          "#d4d4d8",
+          "#f0f0f2",
+          "#ffffff"
+        ]
+      },
+      "graphite-ink": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "canonical": "#111114",
+        "tonalRamp": [
+          "#09090b",
+          "#111114",
+          "#27272c",
+          "#474750",
+          "#6e6e78",
+          "#9a9aa6",
+          "#d1d1d8",
+          "#f4f4f6"
+        ]
+      },
+      "cobalt-studio": {
+        "role": "primary",
+        "displayName": "Cobalt Studio",
+        "canonical": "#2a6df4",
+        "tonalRamp": [
+          "#0c1d45",
+          "#15367d",
+          "#1d4ed8",
+          "#2a6df4",
+          "#558bf7",
+          "#88b0fa",
+          "#c2d7fd",
+          "#e8f0ff"
+        ]
+      },
+      "archival-board": {
+        "role": "neutral",
+        "displayName": "Archival Board",
+        "canonical": "#b2b8c2",
+        "tonalRamp": [
+          "#1d2128",
+          "#343b47",
+          "#525b6b",
+          "#737d8f",
+          "#98a1af",
+          "#b2b8c2",
+          "#c4cad4",
+          "#e3e6ec"
+        ]
+      },
+      "obsidian-room": {
+        "role": "neutral",
+        "displayName": "Obsidian Room",
+        "canonical": "#0e0e11",
+        "tonalRamp": [
+          "#09090b",
+          "#0e0e11",
+          "#17171b",
+          "#26262c",
+          "#42424c",
+          "#6c6c78",
+          "#9a9aa6",
+          "#f2f2f4"
+        ]
+      },
+      "umber-carry": {
+        "role": "semantic",
+        "displayName": "Umber Carry",
+        "canonical": "#9a5b0c",
+        "tonalRamp": [
+          "#331b04",
+          "#583107",
+          "#7c4609",
+          "#9a5b0c",
+          "#bf7a23",
+          "#d89c4e",
+          "#ecd0a6",
+          "#faf1e4"
+        ]
+      },
+      "vermilion-alert": {
+        "role": "semantic",
+        "displayName": "Vermilion Alert",
+        "canonical": "#d9383e",
+        "tonalRamp": [
+          "#450c0f",
+          "#73161b",
+          "#a82329",
+          "#d9383e",
+          "#e86368",
+          "#f3969a",
+          "#fad0d2",
+          "#fdeeee"
+        ]
+      },
+      "viridian-done": {
+        "role": "semantic",
+        "displayName": "Viridian Done",
+        "canonical": "#047857",
+        "tonalRamp": [
+          "#03291e",
+          "#044835",
+          "#046046",
+          "#047857",
+          "#199973",
+          "#52bd9b",
+          "#a3decb",
+          "#e6f7f1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Cabeceras principales de vista y fecha del día en Newsreader 400 con ajuste óptico."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Titulares editoriales secundarios y pantalla de acceso."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Firma tipográfica Panificador en barra lateral y cabecera móvil."
+      },
+      "title": {
+        "displayName": "Title / Task",
+        "purpose": "Títulos de tareas activas y entradas principales."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Lectura general, notas de fortalezas y campos de escritura."
+      },
+      "nav": {
+        "displayName": "Navigation & Controls",
+        "purpose": "Navegación lateral, botones y opciones de menú."
+      },
+      "label": {
+        "displayName": "Archival Label",
+        "purpose": "Rótulos técnicos de sección en mayúsculas con tracking amplio en IBM Plex Mono."
+      },
+      "meta": {
+        "displayName": "Technical Meta",
+        "purpose": "Fechas, horas, contadores tabulares y metadatos de archivo en IBM Plex Mono."
+      }
+    },
+    "shadows": [
+      {
+        "name": "none",
+        "value": "none",
+        "purpose": "Superficies en flujo (listas, compositores, cabeceras y paneles acoplados)."
+      },
+      {
+        "name": "popover",
+        "value": "0 10px 24px -6px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.05)",
+        "purpose": "Menús desplegables temporales de Radix."
+      },
+      {
+        "name": "drawer",
+        "value": "0 16px 40px rgba(0, 0, 0, 0.18)",
+        "purpose": "Barra lateral y panel de agenda únicamente cuando flotan sobre móvil o tablet."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-archival",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Desaceleración exponencial limpia para aparición de menús y confirmación de tareas."
+      },
+      {
+        "name": "duration-fast",
+        "value": "140ms",
+        "purpose": "Transiciones de hover, foco y despliegue de menús."
+      },
+      {
+        "name": "duration-complete",
+        "value": "380ms",
+        "purpose": "Salida limpia de una tarea recién completada."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal de envío o confirmación en azul cobalto.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Añadir</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 6px; background: var(--accent, #2a6df4); color: #ffffff; font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { opacity: 0.9; } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #2a6df4); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Control secundario con filete de 1px para navegación de fechas y acciones neutras.",
+      "html": "<button class=\"ds-btn-outline\" type=\"button\">Orden</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 14px; border: 1px solid var(--border, #e9e9eb); border-radius: 6px; background: var(--surface, #ffffff); color: var(--foreground, #111114); font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-outline:hover { background: var(--muted, #f6f6f7); } .ds-btn-outline:focus-visible { outline: 2px solid var(--accent, #2a6df4); outline-offset: 2px; }"
+    },
+    {
+      "name": "View Header",
+      "kind": "custom",
+      "refersTo": "display",
+      "description": "Cabecera editorial con título en Newsreader, metadato en IBM Plex Mono y filete inferior de 1px.",
+      "html": "<header class=\"ds-view-header\"><div><h1 class=\"ds-view-title\">Domingo, 27 de diciembre</h1><p class=\"ds-view-sub\">27 DIC 2026 · HOY</p></div><span class=\"ds-view-count\">3/7 hechas</span></header>",
+      "css": ".ds-view-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border, #e9e9eb); } .ds-view-title { margin: 0; font-family: 'Newsreader', Georgia, serif; font-size: 30px; font-weight: 400; line-height: 1.12; letter-spacing: -0.02em; color: var(--foreground, #111114); } .ds-view-sub { margin: 4px 0 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; color: var(--muted-foreground, #63636a); } .ds-view-count { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted-foreground, #63636a); }"
+    },
+    {
+      "name": "Task Composer",
+      "kind": "input",
+      "refersTo": "composer-input",
+      "description": "Compositor horizontal plano para capturar tareas con foco en azul cobalto.",
+      "html": "<div class=\"ds-composer\"><svg class=\"ds-composer-icon\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M8 3.5v9M3.5 8h9\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg><input class=\"ds-composer-input\" placeholder=\"Añadir una tarea…\" /><button class=\"ds-composer-btn\" type=\"button\">Añadir</button></div>",
+      "css": ".ds-composer { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--border, #e9e9eb); border-radius: 8px; background: var(--surface, #ffffff); transition: border-color 140ms; } .ds-composer:focus-within { border-color: var(--accent, #2a6df4); } .ds-composer-icon { width: 16px; height: 16px; color: var(--faded, #6e6e73); flex-shrink: 0; } .ds-composer-input { flex: 1; border: none; background: transparent; outline: none; font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px; color: var(--foreground, #111114); } .ds-composer-btn { height: 30px; padding: 0 10px; border: none; border-radius: 6px; background: var(--accent, #2a6df4); color: #ffffff; font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; }"
+    },
+    {
+      "name": "Sidebar Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Elemento activo de navegación lateral con contador tabular en monospace.",
+      "html": "<button class=\"ds-nav-item\" type=\"button\"><span class=\"ds-nav-dot\"></span><span class=\"ds-nav-label\">Hoy</span><span class=\"ds-nav-count\">5</span></button>",
+      "css": ".ds-nav-item { display: flex; align-items: center; gap: 10px; width: 220px; padding: 6px 10px; border: 1px solid var(--border, #e9e9eb); border-radius: 6px; background: var(--surface, #ffffff); color: var(--foreground, #111114); font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; } .ds-nav-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--accent, #2a6df4); } .ds-nav-label { flex: 1; text-align: left; } .ds-nav-count { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--faded, #6e6e73); }"
+    },
+    {
+      "name": "Archival Metadata Pill",
+      "kind": "chip",
+      "refersTo": "metadata-pill",
+      "description": "Etiqueta compacta de ficha técnica para arrastre de días o franja horaria.",
+      "html": "<span class=\"ds-pill-carry\">hace 2 días</span>",
+      "css": ".ds-pill-carry { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 4px; background: var(--carry-soft, rgba(154, 91, 12, 0.11)); color: var(--carry, #9a5b0c); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Task Row",
+      "kind": "custom",
+      "refersTo": "body",
+      "description": "Fila de tarea con círculo de estado, título en DM Sans y etiqueta técnica.",
+      "html": "<div class=\"ds-task-row\"><span class=\"ds-task-circle\"></span><span class=\"ds-task-title\">Preparar láminas del proyecto</span><span class=\"ds-task-time\">10:30</span></div>",
+      "css": ".ds-task-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; color: var(--foreground, #111114); font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px; transition: background 140ms; } .ds-task-row:hover { background: var(--muted, #f6f6f7); } .ds-task-circle { width: 18px; height: 18px; border-radius: 9999px; border: 1.5px solid var(--border, #e9e9eb); flex-shrink: 0; } .ds-task-title { flex: 1; } .ds-task-time { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-variant-numeric: tabular-nums; padding: 2px 6px; border-radius: 4px; background: var(--accent-soft, #e8f0ff); color: var(--accent, #2a6df4); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Monografía de Archivo",
+    "overview": "Panificador se concibe como una monografía de artista o un catálogo de estudio impreso: un objeto tranquilo, preciso y duradero que se abre cada mañana sin ruido visual. En lugar de comportarse como una herramienta de software estridente, organiza el día como una lámina de archivo donde cada fecha y cada sección se presentan con solemnidad editorial en serif, las tareas respiran con claridad en una grotesca neutra y los datos técnicos —horas, contadores, etiquetas de arrastre y encabezados de catálogo— hablan en una monoespaciada exacta.\n\nLa identidad preserva íntegramente los tres soportes cromáticos existentes de la aplicación (**Claro**, **Gris** y **Oscuro**), tratados como tres papeles de impresión distintos con la misma gramática tipográfica y estructural. Se rechazan de forma explícita las tarjetas anidadas, los degradados decorativos, los resplandores neón en modo oscuro, las animaciones elásticas o \"rebotonas\" y la tipografía genérica de sistema para titulares.",
+    "keyCharacteristics": [
+      "Tres papeles planos conservados al píxel: algodón blanco (**Claro**), cartón de archivo mate (**Gris**) y sala de obsidiana (**Oscuro**).",
+      "Contraste tipográfico de catálogo impreso: `Newsreader` para cabeceras y marca, `DM Sans` para lectura y operación, `IBM Plex Mono` para fichas técnicas, contadores y cronología.",
+      "Geometría contenida: filetes finos de 1px, esquinas discretas (4–8px) y ausencia total de sombras decorativas.",
+      "Silencio operativo: los controles secundarios permanecen discretos hasta ser necesarios, dejando protagonista al texto de las tareas y a la jornada."
+    ],
+    "rules": [
+      {
+        "name": "The Three Papers Rule",
+        "body": "Ningún componente puede asumir fondo blanco ni oscuro fijo: todo color de fondo, borde y texto debe consumir los tokens semánticos (`--background`, `--surface`, `--foreground`, `--muted`, `--muted-foreground`, `--faded`, `--border`, `--accent`) para que Claro, Gris y Oscuro funcionen como tres ediciones igual de acabadas.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single Cobalt Voice Rule",
+        "body": "El azul cobalto (`--accent`) se reserva a interacción principal, foco y logro del día; las categorías de usuario (carpetas y hábitos) se muestran solo como puntos pequeños (8–10px) o celdas en su propia rejilla para no competir con la lectura.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Voices Rule",
+        "body": "Cada familia cumple un contrato estricto y nunca invade el territorio de otra: `Newsreader` nombra el lugar y el tiempo principal (cabeceras y marca), `DM Sans` redacta el contenido y las acciones, e `IBM Plex Mono` cataloga exclusivamente mediciones, fechas técnicas, contadores y rótulos de archivo. Nunca usar monoespaciada como disfraz en párrafos de lectura.",
+        "section": "typography"
+      },
+      {
+        "name": "The Editorial Breath Rule",
+        "body": "Los titulares en `Newsreader` emplean peso regular (`400`) o medio (`500`) —nunca negrita gruesa (`700`)— apoyándose en contraste de tamaño, ajuste óptico (`opsz`) y separación mediante filete inferior de 1px para proyectar autoridad de monografía impresa.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Division Rule",
+        "body": "Cuando dos regiones conviven en el mismo plano (cabecera y lista, barra lateral y lienzo, subtareas bajo su madre), la separación se resuelve con una línea sólida de `1px` en `--border` o con espacio vacío; nunca con cajas dentro de cajas ni bordes de acento laterales gruesos.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do conservar exactamente las paletas CSS de `:root` (Claro), `.gray` (Gris) y `.dark` (Oscuro) definidas en `web/src/index.css`.",
+      "Do usar `Newsreader` en peso `400`–`500` para titulares de página, fechas principales y el wordmark *Panificador*, aplicando `text-wrap: balance`.",
+      "Do reservar `IBM Plex Mono` con `tabular-nums` para fechas técnicas, horas de agenda, contadores de tareas, subtítulos de ficha y rótulos de sección en mayúsculas (`11px`, `tracking: 0.08em`).",
+      "Do separar bloques estructurales con filetes de `1px` en `--border` y espacio en blanco generoso (`20–24px`).",
+      "Do cargar las fuentes localmente desde `web/public/fonts/` (`@font-face` WOFF2 `latin` y `latin-ext`) para garantizar renderizado rápido y autosuficiente.",
+      "Do usar desaceleración exponencial suave (`cubic-bezier(0.16, 1, 0.3, 1)`) en micro-interacciones."
+    ],
+    "donts": [
+      "Don't introducir degradados de color, sombras decorativas en tarjetas en flujo ni halos luminosos en modo oscuro.",
+      "Don't usar `Inter`, `Roboto` o fuentes de sistema como voz de pantalla principal, ni aplicar negrita pesada (`font-bold` / `700`) sobre titulares en `Newsreader`.",
+      "Don't usar `IBM Plex Mono` para el cuerpo de las tareas o notas largas de Fortalezas (ese territorio pertenece siempre a `DM Sans`).",
+      "Don't añadir cejas/kickers decorativos sobre los títulos de vista ni numeración artificial (`01 / 02 / 03`) donde no exista una secuencia real.",
+      "Don't anidar tarjetas con borde dentro de otras tarjetas ni poner barras laterales gruesas de acento en bloques redondeados.",
+      "Don't bajar el tamaño de fuente de los `input` por debajo de `16px` en pantallas móviles (`< 768px`)."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "75335d67264cd4fa8aa6d421d0ac392c931fa6a49e5eceeb0adceacaa00f7246"
+  }
+}

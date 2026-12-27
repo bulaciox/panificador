@@ -47,16 +47,16 @@ export function StrengthsView({ feed, isLoading, actions }: StrengthsViewProps) 
         <div className="mt-6 space-y-6">
           {days.map((day) => (
             <section key={day.date}>
-              <div className="mb-1 flex items-baseline gap-2 px-2">
+              <div className="mb-1.5 flex items-baseline gap-2.5 border-b border-border/70 px-2 pb-1">
                 <h2
                   className={cn(
-                    "text-[13px] font-semibold",
+                    "font-serif text-[17px] font-normal tracking-[-0.01em]",
                     day.date === todayIso() ? "text-accent" : "text-foreground",
                   )}
                 >
                   {longLabel(day.date)}
                 </h2>
-                <span className="text-[11px] text-faded">
+                <span className="font-mono text-[11px] tabular-nums text-faded">
                   {day.notes.length === 1 ? "1 momento" : `${day.notes.length} momentos`}
                 </span>
               </div>
@@ -94,7 +94,7 @@ function Composer({
   };
 
   return (
-    <div className="rounded-xl border border-border bg-surface px-3 py-2 transition-colors focus-within:border-accent">
+    <div className="rounded-lg border border-border bg-surface px-3 py-2 transition-colors focus-within:border-accent">
       <div className="flex items-center gap-2">
         <Shield className="size-4 shrink-0 text-faded" />
         <input

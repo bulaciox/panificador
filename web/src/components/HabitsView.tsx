@@ -123,14 +123,14 @@ export function HabitsView({
             <div />
             {visibleDays.map((day) => (
               <div key={day} className="pb-1.5 text-center">
-                <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
                   {weekdayAbbr(day)}
                 </div>
                 <div
                   className={cn(
-                    "mx-auto mt-0.5 grid size-[22px] place-items-center text-[13px] tabular-nums",
+                    "mx-auto mt-0.5 grid size-[22px] place-items-center font-mono text-[12px] tabular-nums",
                     day === today
-                      ? "rounded-full bg-accent font-semibold text-white"
+                      ? "rounded-full bg-accent font-medium text-white"
                       : "text-foreground",
                   )}
                 >

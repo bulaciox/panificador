@@ -262,12 +262,12 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
             >
               <Menu className="size-4" />
             </Button>
-            <span className="text-[15px] font-semibold tracking-tight">Panificador</span>
+            <span className="font-serif text-[18px] font-medium tracking-[-0.015em]">Panificador</span>
           </header>
 
           <main
             className={cn(
-              "mx-auto w-full px-3.5 pb-24 pt-4 sm:px-5 sm:pt-6",
+              "mx-auto w-full px-3.5 pb-24 pt-5 sm:px-6 sm:pt-8",
               // La rejilla de hábitos necesita más ancho que una lista de tareas.
               isHabits ? "max-w-6xl" : "max-w-4xl",
             )}
@@ -339,7 +339,7 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
             {appError && (
               <div
                 role="alert"
-                className="mb-4 flex items-center gap-2 rounded-xl border border-danger/25 bg-danger/10 px-3 py-2 text-[13px] text-danger animate-pop-in"
+                className="mb-4 flex items-center gap-2 rounded-lg border border-danger/25 bg-danger/10 px-3 py-2 text-[13px] text-danger animate-pop-in"
               >
                 <span className="flex-1">{appError}</span>
                 <button
@@ -498,13 +498,13 @@ function ViewHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex items-end gap-3">
+    <div className="mb-6 flex items-end gap-3 border-b border-border pb-4">
       <div className="min-w-0 flex-1">
-        <h1 className="flex items-center gap-2.5 text-[24px] font-semibold tracking-tight sm:text-[26px]">
-          {dot && <span className={cn("size-3 shrink-0 rounded-full", dot)} />}
+        <h1 className="flex items-center gap-2.5 font-serif text-[28px] font-normal leading-[1.12] tracking-[-0.02em] text-balance sm:text-[32px]">
+          {dot && <span className={cn("size-2.5 shrink-0 rounded-full", dot)} />}
           <span className="truncate">{title}</span>
         </h1>
-        <p className="text-[13px] text-muted-foreground">{subtitle}</p>
+        <p className="mt-1.5 font-mono text-[12px] text-muted-foreground">{subtitle}</p>
       </div>
       {action}
     </div>

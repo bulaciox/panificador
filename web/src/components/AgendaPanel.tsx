@@ -78,9 +78,11 @@ export function AgendaPanel({
         {/* Cabecera */}
         <div className="flex items-center gap-2 border-b border-border px-4 py-3">
           <div className="min-w-0 flex-1">
-            <h2 className="text-[15px] font-semibold">Agenda del día</h2>
+            <h2 className="font-serif text-[18px] font-normal tracking-[-0.015em]">
+              Agenda del día
+            </h2>
             {summaryParts.length > 0 && (
-              <p className="text-[12px] text-muted-foreground">
+              <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
                 {summaryParts.join(" · ")}
               </p>
             )}
@@ -115,7 +117,7 @@ export function AgendaPanel({
 
               {unplanned.length > 0 && (
                 <div className="mt-6">
-                  <h3 className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <h3 className="mb-2 px-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
                     Sin hora ({unplanned.length})
                   </h3>
                   <ul className="space-y-1">

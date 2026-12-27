@@ -45,17 +45,17 @@ export function UpcomingView({
     <div className="space-y-6">
       {days.map((day) => (
         <section key={day.date}>
-          <div className="mb-1 flex items-baseline gap-2 px-2">
+          <div className="mb-1.5 flex items-baseline gap-2.5 border-b border-border/70 px-2 pb-1">
             <button
               type="button"
               onClick={() => onOpenDay(day.date)}
-              className="text-[13px] font-semibold text-foreground hover:text-accent"
+              className="font-serif text-[17px] font-normal tracking-[-0.01em] text-foreground transition-colors hover:text-accent"
               title="Abrir este día"
             >
               {longLabel(day.date)}
             </button>
             {isRelativeLabel(day.date) && (
-              <span className="text-[11px] text-faded">{subLabel(day.date)}</span>
+              <span className="font-mono text-[11px] text-faded">{subLabel(day.date)}</span>
             )}
           </div>
           <ul>

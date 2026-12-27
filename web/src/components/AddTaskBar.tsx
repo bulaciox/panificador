@@ -32,7 +32,7 @@ export function AddTaskBar({ placeholder = "Añadir una tarea…", onAdd }: AddT
   };
 
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 transition-colors focus-within:border-accent">
+    <div className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 transition-colors focus-within:border-accent">
       <Plus className="size-4 shrink-0 text-faded" />
       <input
         id="new-task-title"

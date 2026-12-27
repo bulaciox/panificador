@@ -125,7 +125,7 @@ export function TaskRow({
           e.dataTransfer.effectAllowed = "copy";
         } : undefined}
         className={cn(
-          "group flex items-center gap-2 rounded-lg px-1.5 py-2 transition-colors hover:bg-muted/60 sm:gap-3 sm:px-2 sm:py-[7px]",
+          "group flex items-center gap-2 rounded-md px-1.5 py-2 transition-colors hover:bg-muted/60 sm:gap-3 sm:px-2 sm:py-[7px]",
           draggable && "sm:cursor-grab sm:active:cursor-grabbing",
           completing && "pointer-events-none",
           completing && depth === 0 && "animate-task-complete",
@@ -180,7 +180,7 @@ export function TaskRow({
 
         {/* Viene arrastrada de días anteriores (oculta en móvil para no aplastar el título) */}
         {task.carriedOver && !done && (
-          <span className="hidden shrink-0 items-center gap-1 rounded-full bg-carry-soft px-2 py-0.5 text-[11px] font-medium text-carry sm:flex">
+          <span className="hidden shrink-0 items-center gap-1 rounded-[4px] bg-carry-soft px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-carry sm:flex">
             <RotateCcw className="size-3" />
             {carriedLabel(task.daysCarried)}
           </span>
@@ -190,7 +190,7 @@ export function TaskRow({
         {depth === 0 && !done && task.taskAge >= 7 && (
           <span
             className={cn(
-              "hidden shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium sm:flex",
+              "hidden shrink-0 items-center gap-1 rounded-[4px] px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums sm:flex",
               task.taskAge >= 30
                 ? "bg-danger-soft text-danger"
                 : task.taskAge >= 14
@@ -224,7 +224,7 @@ export function TaskRow({
         )}
 
         {showDate && !task.carriedOver && (
-          <span className="hidden shrink-0 text-[11px] text-faded sm:inline">
+          <span className="hidden shrink-0 font-mono text-[11px] tabular-nums text-faded sm:inline">
             {shortDate(task.scheduledDate)}
           </span>
         )}
@@ -245,7 +245,7 @@ export function TaskRow({
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            className="flex shrink-0 items-center gap-0.5 rounded px-1 text-[11px] tabular-nums text-muted-foreground hover:text-foreground"
+            className="flex shrink-0 items-center gap-0.5 rounded px-1 font-mono text-[11px] tabular-nums text-muted-foreground hover:text-foreground"
           >
             <ChevronRight
               className={cn("size-3 transition-transform", expanded && "rotate-90")}

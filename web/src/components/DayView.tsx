@@ -56,9 +56,9 @@ export function DayView({
   const completed = sort(tasks.filter((t) => t.isCompleted));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {tasks.length === 0 && (
-        <p className="px-2 py-10 text-center text-sm text-muted-foreground">
+        <p className="px-2 py-12 text-center font-serif text-[18px] italic text-muted-foreground">
           Nada por aquí. Día limpio.
         </p>
       )}
@@ -126,11 +126,11 @@ function Section({ label, hint, tasks, actions, sortByPriority, day }: SectionPr
   return (
     <section>
       {label && (
-        <div className="mb-1 px-2">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <div className="mb-1.5 px-2">
+          <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
             {label}
           </h2>
-          {hint && <p className="text-[11px] text-faded">{hint}</p>}
+          {hint && <p className="mt-0.5 text-[12px] text-faded">{hint}</p>}
         </div>
       )}
       <ul>

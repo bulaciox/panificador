@@ -24,23 +24,25 @@ export function DayHeader({ date, onChange, action, agendaOpen, onToggleAgenda, 
   const allDone = showCount && doneTasks === totalTasks;
 
   return (
-    <div className="mb-5 flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
+    <div className="mb-6 flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
       <div className="flex min-w-0 flex-1 items-baseline justify-between gap-3 sm:block">
         <div className="min-w-0">
-          <h1 className="truncate text-[24px] font-semibold tracking-tight sm:text-[26px]">
+          <h1 className="truncate font-serif text-[28px] font-normal leading-[1.12] tracking-[-0.02em] text-balance sm:text-[32px]">
             {longLabel(date)}
           </h1>
-          <p className="truncate text-[13px] text-muted-foreground">{subLabel(date)}</p>
+          <p className="mt-1.5 truncate font-mono text-[12px] tracking-[0.01em] text-muted-foreground">
+            {subLabel(date)}
+          </p>
         </div>
 
         {showCount && (
           <p
             className={cn(
-              "shrink-0 text-[14px] tabular-nums sm:hidden",
-              allDone ? "font-semibold text-accent" : "text-muted-foreground",
+              "shrink-0 font-mono text-[12px] tabular-nums sm:hidden",
+              allDone ? "font-medium text-accent" : "text-muted-foreground",
             )}
           >
-            <span className={cn("font-semibold", allDone ? "text-accent" : "text-foreground")}>
+            <span className={cn("font-medium", allDone ? "text-accent" : "text-foreground")}>
               {doneTasks}
             </span>
             /{totalTasks} hechas
@@ -49,15 +51,15 @@ export function DayHeader({ date, onChange, action, agendaOpen, onToggleAgenda, 
       </div>
 
       {/* Columna derecha en escritorio; barra compacta inferior en móvil */}
-      <div className="flex flex-col sm:items-end sm:gap-1">
+      <div className="flex flex-col sm:items-end sm:gap-1.5">
         {showCount && (
           <p
             className={cn(
-              "hidden text-[15px] tabular-nums sm:block",
-              allDone ? "font-semibold text-accent" : "text-muted-foreground",
+              "hidden font-mono text-[12px] tabular-nums sm:block",
+              allDone ? "font-medium text-accent" : "text-muted-foreground",
             )}
           >
-            <span className={cn("font-semibold", allDone ? "text-accent" : "text-foreground")}>
+            <span className={cn("font-medium", allDone ? "text-accent" : "text-foreground")}>
               {doneTasks}
             </span>
             /{totalTasks} hechas
