@@ -79,7 +79,16 @@ app.UseRateLimiter();
 
 // El front compilado viaja en wwwroot: una sola URL para la app y la API.
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        if (ctx.File.Name.Equals("index.html", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Context.Response.Headers.CacheControl = "no-cache, no-store, must-revalidate";
+        }
+    }
+});
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
@@ -116,8 +125,14 @@ api.MapHabitEndpoints();
 api.MapStrengthEndpoints();
 api.MapAnalyticsEndpoints();
 
-// Cualquier ruta que no sea de la API la resuelve el SPA.
-app.MapFallbackToFile("index.html");
+// Cualquier ruta que no sea de la API la resuelve el SPA sin cachear index.html.
+app.MapFallbackToFile("index.html", new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        ctx.Context.Response.Headers.CacheControl = "no-cache, no-store, must-revalidate";
+    }
+});
 
 app.Run();
 

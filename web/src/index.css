@@ -92,15 +92,17 @@
   --muted-foreground: #63636a;
   --faded: #6e6e73;
   --border: #e9e9eb;
-  --accent: #2a6df4;
-  --accent-soft: #e8f0ff;
-  --danger: #d9383e;
-  --danger-soft: rgba(217, 56, 62, 0.1);
-  --warning: #b45309;
-  --warning-soft: rgba(180, 83, 9, 0.11);
-  --carry: #9a5b0c;
-  --carry-soft: rgba(154, 91, 12, 0.11);
+  --accent: #2260e6;
+  --accent-foreground: #ffffff;
+  --accent-soft: #eef3ff;
+  --danger: #c8282f;
+  --danger-soft: rgba(200, 40, 47, 0.1);
+  --warning: #9a4406;
+  --warning-soft: rgba(154, 68, 6, 0.1);
+  --carry: #925208;
+  --carry-soft: rgba(146, 82, 8, 0.1);
   --success: #047857;
+  --success-foreground: #ffffff;
   --success-soft: rgba(4, 120, 87, 0.12);
 }
 
@@ -110,17 +112,19 @@
   --foreground: #090b0e;
   --muted: #a6afbe;
   --muted-foreground: #2e3440;
-  --faded: #3d4552;
+  --faded: #2f3642;
   --border: #98a1af;
-  --accent: #1d4ed8;
+  --accent: #163fb3;
+  --accent-foreground: #ffffff;
   --accent-soft: #b3ccf5;
-  --danger: #8c1616;
+  --danger: #7f1010;
   --danger-soft: rgba(185, 28, 28, 0.15);
-  --warning: #7c2d12;
+  --warning: #6b250c;
   --warning-soft: rgba(180, 83, 9, 0.16);
-  --carry: #71320a;
+  --carry: #5f2807;
   --carry-soft: rgba(146, 64, 14, 0.15);
-  --success: #065f46;
+  --success: #044d38;
+  --success-foreground: #ffffff;
   --success-soft: rgba(4, 120, 87, 0.16);
 }
 
@@ -133,6 +137,7 @@
   --faded: #8a8a96;
   --border: #26262c;
   --accent: #4c8dff;
+  --accent-foreground: #090b0e;
   --accent-soft: #16233c;
   --danger: #ff7a80;
   --danger-soft: rgba(255, 99, 105, 0.15);
@@ -141,6 +146,7 @@
   --carry: #e0a95c;
   --carry-soft: rgba(224, 169, 92, 0.14);
   --success: #34d399;
+  --success-foreground: #090b0e;
   --success-soft: rgba(52, 211, 153, 0.14);
 }
 
@@ -153,6 +159,7 @@
   --color-faded: var(--faded);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
@@ -161,6 +168,7 @@
   --color-carry: var(--carry);
   --color-carry-soft: var(--carry-soft);
   --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
   --color-success-soft: var(--success-soft);
 
   --font-serif: "Newsreader", Georgia, "Times New Roman", serif;

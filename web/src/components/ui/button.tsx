@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-accent text-white hover:bg-accent/90",
+        default: "bg-accent text-accent-foreground hover:bg-accent/90",
         outline: "border border-border bg-surface hover:bg-muted",
         ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
         subtle: "bg-muted text-foreground hover:bg-border",
@@ -18,8 +18,8 @@ const buttonVariants = cva(
       size: {
         default: "h-9 px-3.5",
         sm: "h-8 px-2.5 text-[13px]",
-        icon: "size-8",
-        iconSm: "size-7",
+        icon: "size-10 md:size-8",
+        iconSm: "size-9 md:size-7",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

@@ -12,18 +12,17 @@ const queryClient = new QueryClient({
   },
 });
 
-// Bloquea el zoom con pellizco (pinch-to-zoom) en iOS Safari, que ignora user-scalable=no.
-const preventZoom = (event: Event) => event.preventDefault();
-document.addEventListener("gesturestart", preventZoom, { passive: false });
-document.addEventListener("gesturechange", preventZoom, { passive: false });
-document.addEventListener("gestureend", preventZoom, { passive: false });
-document.addEventListener(
-  "touchmove",
-  (event) => {
-    if (event.touches.length > 1) event.preventDefault();
-  },
-  { passive: false },
-);
+// Si un despliegue reciente reemplazó los chunks lazy, recarga una sola vez automáticamente.
+window.addEventListener("vite:preloadError", (event) => {
+  event.preventDefault();
+  const reloadKey = "panificador:chunk-reload";
+  if (sessionStorage.getItem(reloadKey) === "1") return;
+  sessionStorage.setItem(reloadKey, "1");
+  window.location.reload();
+});
+window.addEventListener("load", () => {
+  sessionStorage.removeItem("panificador:chunk-reload");
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

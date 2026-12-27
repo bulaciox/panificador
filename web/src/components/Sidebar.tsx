@@ -93,6 +93,7 @@ export function Sidebar({
       )}
 
       <aside
+        aria-label="Navegación principal"
         className={cn(
           // Superpuesto necesita fondo opaco y sombra; ya fijo al lado, el tinte translúcido.
           "fixed inset-y-0 left-0 z-30 flex shrink-0 flex-col border-r border-border bg-background shadow-xl transition-[width,transform] duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 md:bg-muted/40 md:shadow-none",
@@ -104,12 +105,19 @@ export function Sidebar({
           <span className={cn("flex-1 truncate font-serif text-[18px] font-medium tracking-[-0.015em]", collapsed && "md:hidden")}>
             Panificador
           </span>
-          <Button variant="ghost" size="iconSm" className="md:hidden" onClick={onClose}>
+          <Button
+            variant="ghost"
+            size="iconSm"
+            className="md:hidden"
+            onClick={onClose}
+            aria-label="Cerrar menú"
+            title="Cerrar menú"
+          >
             <X className="size-4" />
           </Button>
         </div>
 
-        <nav className="flex flex-col gap-0.5 px-2">
+        <nav aria-label="Vistas" className="flex flex-col gap-0.5 px-2">
           <NavItem
             icon={<Sunrise className="size-4" />}
             label="Hoy"
@@ -175,7 +183,7 @@ export function Sidebar({
         {collapsed && <div className="my-2 hidden md:block border-t border-border mx-2" />}
 
         <div className={cn("mt-6 flex items-center gap-1 px-4 pb-1", collapsed && "md:hidden")}>
-          <span className="flex-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
+          <span className="flex-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
             Carpetas
           </span>
           <Button
@@ -220,6 +228,9 @@ export function Sidebar({
                     })
                   }
                   onDelete={() => {
+                    if (!window.confirm(`¿Eliminar la carpeta «${folder.name}»? Sus tareas se conservarán sin carpeta.`)) {
+                      return;
+                    }
                     folderActions.remove.mutate(folder.id);
                     if (view.kind === "folder" && view.id === folder.id) {
                       onSelect({ kind: "today" });
@@ -296,12 +307,13 @@ export function Sidebar({
             </DropdownMenu>
           ) : (
             <div className="flex flex-col gap-1">
-              <span className="px-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-faded">
+              <span className="px-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-faded">
                 Tema
               </span>
-              <div className="grid grid-cols-3 gap-1 rounded-md border border-border bg-muted/60 p-0.5">
+              <div className="grid grid-cols-3 gap-1 rounded-md border border-border bg-muted/60 p-0.5" role="group" aria-label="Tema de color">
                 <button
                   type="button"
+                  aria-pressed={theme === "light"}
                   onClick={() => onSetTheme("light")}
                   className={cn(
                     "flex items-center justify-center gap-1 rounded-[4px] py-1 text-[11px] font-medium transition-colors cursor-pointer",
@@ -316,6 +328,7 @@ export function Sidebar({
                 </button>
                 <button
                   type="button"
+                  aria-pressed={theme === "gray"}
                   onClick={() => onSetTheme("gray")}
                   className={cn(
                     "flex items-center justify-center gap-1 rounded-[4px] py-1 text-[11px] font-medium transition-colors cursor-pointer",
@@ -330,6 +343,7 @@ export function Sidebar({
                 </button>
                 <button
                   type="button"
+                  aria-pressed={theme === "dark"}
                   onClick={() => onSetTheme("dark")}
                   className={cn(
                     "flex items-center justify-center gap-1 rounded-[4px] py-1 text-[11px] font-medium transition-colors cursor-pointer",
@@ -396,6 +410,7 @@ function NavItem({
     <button
       type="button"
       onClick={onClick}
+      aria-current={active ? "page" : undefined}
       aria-label={collapsed ? label : undefined}
       title={collapsed ? label : undefined}
       className={cn(
@@ -446,6 +461,7 @@ function FolderItem({
       <button
         type="button"
         onClick={onSelect}
+        aria-current={active ? "page" : undefined}
         aria-label={collapsed ? folder.name : undefined}
         title={folder.name + (folder.isExcluded ? " (excluida de Hoy/Futuras)" : "")}
         className={cn(
@@ -484,8 +500,9 @@ function FolderItem({
             <Button
               variant="ghost"
               size="iconSm"
-              className="transition-opacity data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+              className="transition-opacity focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
               title="Opciones de la carpeta"
+              aria-label={`Opciones de la carpeta ${folder.name}`}
             >
               <MoreHorizontal className="size-4" />
             </Button>

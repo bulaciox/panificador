@@ -55,7 +55,7 @@ export function LoginScreen({ onEntered }: LoginScreenProps) {
           autoComplete="current-password"
           onChange={(event) => setPassword(event.target.value)}
           onKeyDown={(event) => event.key === "Enter" && submit()}
-          className="mb-2 w-full rounded-lg border border-border bg-surface px-3 py-2.5 text-[15px] outline-none transition-colors focus:border-accent"
+          className="mb-2 w-full rounded-lg border border-border bg-surface px-3 py-2.5 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-accent"
         />
 
         {error && <p className="mb-2 text-[13px] text-danger">{error}</p>}

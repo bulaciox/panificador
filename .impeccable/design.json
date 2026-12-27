@@ -37,16 +37,16 @@
       "cobalt-studio": {
         "role": "primary",
         "displayName": "Cobalt Studio",
-        "canonical": "#2a6df4",
+        "canonical": "#2260e6",
         "tonalRamp": [
           "#0c1d45",
           "#15367d",
-          "#1d4ed8",
-          "#2a6df4",
-          "#558bf7",
+          "#163fb3",
+          "#2260e6",
+          "#4c8dff",
           "#88b0fa",
           "#c2d7fd",
-          "#e8f0ff"
+          "#eef3ff"
         ]
       },
       "archival-board": {
@@ -82,12 +82,12 @@
       "umber-carry": {
         "role": "semantic",
         "displayName": "Umber Carry",
-        "canonical": "#9a5b0c",
+        "canonical": "#925208",
         "tonalRamp": [
           "#331b04",
-          "#583107",
+          "#5f2807",
           "#7c4609",
-          "#9a5b0c",
+          "#925208",
           "#bf7a23",
           "#d89c4e",
           "#ecd0a6",
@@ -97,12 +97,12 @@
       "vermilion-alert": {
         "role": "semantic",
         "displayName": "Vermilion Alert",
-        "canonical": "#d9383e",
+        "canonical": "#c8282f",
         "tonalRamp": [
           "#450c0f",
-          "#73161b",
+          "#7f1010",
           "#a82329",
-          "#d9383e",
+          "#c8282f",
           "#e86368",
           "#f3969a",
           "#fad0d2",
@@ -322,6 +322,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "75335d67264cd4fa8aa6d421d0ac392c931fa6a49e5eceeb0adceacaa00f7246"
+    "digest": "9a0cc5dae06f6239c61d70646e60fe4baab37dc30dbe6da5473ad585ac24d73c"
   }
 }

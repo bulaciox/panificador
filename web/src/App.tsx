@@ -11,6 +11,7 @@ import { FolderView } from "@/components/FolderView";
 import { LoginScreen } from "@/components/LoginScreen";
 import { Sidebar, type View } from "@/components/Sidebar";
 import { SortToggle } from "@/components/SortToggle";
+import { ToastBar, type ToastNotice } from "@/components/ToastBar";
 import { UpcomingView } from "@/components/UpcomingView";
 import { Button } from "@/components/ui/button";
 import { useAnalytics, useStale } from "@/hooks/useAnalytics";
@@ -122,12 +123,19 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
   );
   const [habitError, setHabitError] = useState<string | null>(null);
   const [appError, setAppError] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastNotice | null>(null);
+  const toastSeqRef = useRef(0);
   const [sortByPriority, setSortByPriority] = useState(
     () => localStorage.getItem("sortByPriority") === "true",
   );
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem("sidebarCollapsed") === "true",
   );
+
+  const notify = (notice: Omit<ToastNotice, "id">) => {
+    toastSeqRef.current += 1;
+    setToast({ id: toastSeqRef.current, ...notice });
+  };
 
   // Si la pestaña queda abierta de un día para otro, avanza "hoy" automáticamente al volver.
   useEffect(() => {
@@ -179,6 +187,73 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
     return () => clearTimeout(timer);
   }, [appError]);
 
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 6000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  // Atajos globales seguros (solo fuera de campos editables y diálogos modales).
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (document.querySelector('[role="dialog"]')) return;
+
+      const key = event.key.toLowerCase();
+      if (key === "n") {
+        event.preventDefault();
+        const existing = document.getElementById("new-task-title") as HTMLInputElement | null;
+        if (existing) {
+          existing.focus();
+        } else {
+          setView({ kind: "today" });
+          setDate(todayRef.current);
+          requestAnimationFrame(() => {
+            (document.getElementById("new-task-title") as HTMLInputElement | null)?.focus();
+          });
+        }
+      } else if (key === "a" && view.kind === "today") {
+        event.preventDefault();
+        setAgendaOpen((open) => {
+          const next = !open;
+          if (next && window.innerWidth >= 1024 && window.innerWidth < 1280) {
+            setSidebarCollapsed(true);
+          }
+          return next;
+        });
+      } else if (key === "[" && view.kind === "today") {
+        event.preventDefault();
+        setDate((prev) => shiftIso(prev, -1));
+      } else if (key === "]" && view.kind === "today") {
+        event.preventDefault();
+        setDate((prev) => shiftIso(prev, 1));
+      } else if (key === "t") {
+        event.preventDefault();
+        setView({ kind: "today" });
+        setDate(todayRef.current);
+      } else if (
+        key === "o" &&
+        (view.kind === "today" || view.kind === "upcoming" || view.kind === "folder")
+      ) {
+        event.preventDefault();
+        setSortByPriority((value) => !value);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [view.kind]);
+
   const isDay = view.kind === "today";
   const isHabits = view.kind === "habits";
   const isStrengths = view.kind === "strengths";
@@ -208,7 +283,7 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
   const upcoming = useUpcoming(view.kind === "upcoming");
   const archive = useArchive(view.kind === "archive");
   const folderTasks = useFolderTasks(view.kind === "folder" ? view.id : null);
-  const actions = useTaskActions(viewedDate, setAppError);
+  const actions = useTaskActions(viewedDate, setAppError, notify);
   const folderActions = useFolderActions(setAppError);
 
   const folderList = folders.data ?? [];
@@ -267,7 +342,7 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
 
           <main
             className={cn(
-              "mx-auto w-full px-3.5 pb-24 pt-5 sm:px-6 sm:pt-8",
+              "@container mx-auto w-full px-3.5 pb-24 pt-5 sm:px-6 sm:pt-8",
               // La rejilla de hábitos necesita más ancho que una lista de tareas.
               isHabits ? "max-w-6xl" : "max-w-4xl",
             )}
@@ -278,7 +353,15 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
                 onChange={setDate}
                 action={sortToggle}
                 agendaOpen={agendaOpen}
-                onToggleAgenda={() => setAgendaOpen((v) => !v)}
+                onToggleAgenda={() =>
+                  setAgendaOpen((open) => {
+                    const next = !open;
+                    if (next && window.innerWidth >= 1024 && window.innerWidth < 1280) {
+                      setSidebarCollapsed(true);
+                    }
+                    return next;
+                  })
+                }
                 doneTasks={day.data?.tasks.filter((t) => t.parentId === null && t.isCompleted).length}
                 totalTasks={day.data?.tasks.filter((t) => t.parentId === null).length}
               />
@@ -471,6 +554,7 @@ function Planner({ theme, onSetTheme }: { theme: Theme; onSetTheme: (t: Theme) =
           )}
         </div>
       </div>
+      <ToastBar toast={toast} onDismiss={() => setToast(null)} />
     </FoldersContext>
   );
 }

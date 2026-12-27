@@ -13,10 +13,11 @@ export function SortToggle({ sortByPriority, onToggle }: SortToggleProps) {
     <Button
       variant={sortByPriority ? "subtle" : "ghost"}
       size="sm"
+      aria-pressed={sortByPriority}
       title={
         sortByPriority
-          ? "Ordenando por prioridad: pulsa para volver al orden manual"
-          : "Orden manual: pulsa para ordenar por prioridad"
+          ? "Ordenando por prioridad: pulsa (O) para volver al orden manual"
+          : "Orden manual (subir/bajar tareas): pulsa (O) para ordenar por prioridad"
       }
       onClick={onToggle}
     >

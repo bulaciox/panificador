@@ -7,6 +7,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { X } from "lucide-react";
 
+import { PlanPill } from "@/components/PlanMenu";
 import { TaskCircle } from "@/components/TaskCircle";
 import type { TaskActions } from "@/hooks/useTasks";
 import type { Task } from "@/lib/api";
@@ -292,7 +293,7 @@ export function AgendaTimeline({
           className="absolute left-0 z-10 flex items-center"
           style={{ top: scale.y(m) - 7, width: RAIL_WIDTH - 4 }}
         >
-          <span className="w-full text-right text-[11px] tabular-nums text-muted-foreground">
+          <span className="w-full text-right font-mono text-[11px] tabular-nums text-muted-foreground">
             {formatTime(m)}
           </span>
         </div>
@@ -426,7 +427,7 @@ export function AgendaTimeline({
             className="pointer-events-none absolute left-0 right-0 z-30 flex items-center gap-1"
             style={{ top: scale.y(dropMinute) - 1 }}
           >
-            <span className="rounded bg-accent px-1 py-0.5 text-[10px] font-semibold tabular-nums text-white">
+            <span className="rounded bg-accent px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-accent-foreground">
               {formatTime(dropMinute)}
             </span>
             <div className="h-0.5 flex-1 rounded-full bg-accent" />
@@ -650,7 +651,7 @@ function AgendaBlock({
   return (
     <div
       className={cn(
-        "group/block absolute isolate overflow-hidden rounded-lg border border-border transition-shadow",
+        "group/block absolute isolate overflow-hidden rounded-md border border-border transition-shadow",
         !hasColor && "border-border bg-muted",
         block.isCompleted && "opacity-60",
         dragging && "z-20 shadow-lg ring-2 ring-accent/50",
@@ -678,7 +679,7 @@ function AgendaBlock({
       >
         <div className="min-w-0 flex-1 overflow-hidden">
           {!compact && (
-            <p className="truncate text-[10px] tabular-nums text-muted-foreground">
+            <p className="truncate font-mono text-[11px] tabular-nums text-muted-foreground">
               {dragging
                 ? blockLabel(formatTime(previewStart), previewDuration)
                 : blockLabel(formatTime(block.startMinute), duration)}
@@ -696,16 +697,27 @@ function AgendaBlock({
         </div>
 
         <div
-          className="relative z-10 mt-0.5 flex shrink-0 items-center gap-1"
+          className="relative z-10 mt-0.5 flex shrink-0 items-center gap-0.5"
           onPointerDown={(e) => e.stopPropagation()}
         >
+          {!dragging && !block.isCompleted && (
+            <PlanPill
+              currentStart={formatTime(block.startMinute)}
+              currentMinutes={duration}
+              onPlan={(startTime, durationMinutes) =>
+                onReschedule(parseTime(startTime), durationMinutes)
+              }
+              onUnplan={onUnplan}
+              className="h-6 bg-transparent px-1 text-muted-foreground hover:bg-background/60 hover:text-foreground focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/block:opacity-100"
+            />
+          )}
           {!dragging && (
             <button
               type="button"
               onClick={onUnplan}
               title="Quitar de la agenda"
               aria-label={`Quitar ${task.title} de la agenda`}
-              className="rounded p-0.5 text-muted-foreground transition-opacity hover:bg-background/60 hover:text-foreground [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/block:opacity-100"
+              className="grid size-6 place-items-center rounded text-muted-foreground transition-opacity hover:bg-background/60 hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/block:opacity-100"
             >
               <X className="size-3" />
             </button>

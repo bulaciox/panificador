@@ -135,13 +135,13 @@ function Composer({
               if (event.key === "Enter") event.currentTarget.blur();
               if (event.key === "Escape") setCreatingLabel(false);
             }}
-            className="w-28 rounded-full border border-accent bg-transparent px-2 py-0.5 text-[11px] outline-none"
+            className="w-28 rounded-[4px] border border-accent bg-transparent px-2 py-0.5 font-mono text-[11px] outline-none"
           />
         ) : (
           <button
             type="button"
             onClick={() => setCreatingLabel(true)}
-            className="rounded-full px-2 py-0.5 text-[11px] text-faded hover:text-foreground"
+            className="flex h-6 items-center rounded-[4px] px-2 font-mono text-[11px] text-faded hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
           >
             + etiqueta
           </button>
@@ -167,11 +167,12 @@ function LabelChip({
   return (
     <button
       type="button"
+      aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] transition-colors",
+        "flex h-6 items-center gap-1 rounded-[4px] px-2 font-mono text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
         selected
-          ? "bg-accent/15 font-medium text-accent"
+          ? "bg-accent-soft font-medium text-accent"
           : "bg-muted text-muted-foreground hover:text-foreground",
       )}
     >
@@ -196,8 +197,8 @@ function NoteRow({ note, actions }: { note: StrengthNote; actions: StrengthActio
   };
 
   return (
-    <li className="group flex items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-muted/60">
-      <span className="w-9 shrink-0 pt-0.5 text-[11px] tabular-nums text-faded">
+    <li className="group flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-muted/60">
+      <span className="w-11 shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-faded">
         {timeLabel(note.createdAt)}
       </span>
 
@@ -232,7 +233,7 @@ function NoteRow({ note, actions }: { note: StrengthNote; actions: StrengthActio
       )}
 
       {note.label && (
-        <span className="mt-0.5 shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+        <span className="mt-0.5 shrink-0 rounded-[4px] bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
           {note.label}
         </span>
       )}
@@ -241,8 +242,13 @@ function NoteRow({ note, actions }: { note: StrengthNote; actions: StrengthActio
         variant="ghost"
         size="iconSm"
         title="Eliminar"
-        onClick={() => actions.remove.mutate(note.id)}
-        className="shrink-0 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+        aria-label="Eliminar momento"
+        onClick={() => {
+          if (window.confirm("¿Eliminar este momento de tu bitácora?")) {
+            actions.remove.mutate(note.id);
+          }
+        }}
+        className="shrink-0 transition-opacity focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
       >
         <Trash2 className="size-3.5" />
       </Button>

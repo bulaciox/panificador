@@ -99,38 +99,38 @@ function MiniMonthHeatmap({
   })();
 
   const getHeatmapColor = (count: number, isFuture: boolean) => {
-    if (isFuture) return "bg-muted/30 text-faded/50";
-    if (count === 0) return "bg-muted/70 text-muted-foreground";
+    if (isFuture) return "bg-muted/40 text-faded";
+    if (count === 0) return "bg-muted/75 text-muted-foreground";
     if (count <= 2) return "bg-success-soft text-success font-medium";
     if (count <= 4) return "bg-success/35 text-foreground font-semibold";
-    return "bg-success text-white font-semibold";
+    return "bg-success text-success-foreground font-semibold";
   };
 
   return (
     <section className="w-full md:w-[238px] md:shrink-0">
       <div className="mb-2.5 flex items-baseline justify-between">
-        <h2 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
           {monthName}
         </h2>
-        <div className="flex items-center gap-1 text-[10px] text-faded">
+        <div className="flex items-center gap-1 font-mono text-[11px] text-faded">
           <span>Menos</span>
-          <span className="size-2.5 rounded-xs bg-muted/70" />
-          <span className="size-2.5 rounded-xs bg-success-soft" />
-          <span className="size-2.5 rounded-xs bg-success/35" />
-          <span className="size-2.5 rounded-xs bg-success" />
+          <span className="size-2.5 rounded-[2px] bg-muted/75" />
+          <span className="size-2.5 rounded-[2px] bg-success-soft" />
+          <span className="size-2.5 rounded-[2px] bg-success/35" />
+          <span className="size-2.5 rounded-[2px] bg-success" />
           <span>Más</span>
         </div>
       </div>
 
       {/* Días de la semana */}
-      <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-faded">
+      <div className="mb-1 grid grid-cols-7 justify-items-center gap-1 text-center font-mono text-[11px] font-medium text-faded">
         {MINI_WEEKDAYS.map((wd, i) => (
-          <div key={`${wd}-${i}`}>{wd}</div>
+          <div key={`${wd}-${i}`} className="w-7 text-center">{wd}</div>
         ))}
       </div>
 
       {/* Celdas */}
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 justify-items-center gap-1">
         {Array.from({ length: startPadding }).map((_, i) => (
           <div key={`mini-pad-${i}`} className="size-7" aria-hidden />
         ))}
@@ -144,7 +144,7 @@ function MiniMonthHeatmap({
             <div
               key={day.date}
               className={cn(
-                "flex size-7 items-center justify-center rounded-md text-[11px] tabular-nums transition-transform hover:scale-105",
+                "flex size-7 items-center justify-center rounded-[4px] font-mono text-[11px] tabular-nums transition-transform hover:scale-105",
                 getHeatmapColor(day.count, isFuture),
                 isToday && "ring-2 ring-accent ring-offset-1 ring-offset-background",
               )}
@@ -176,7 +176,7 @@ function OldestPendingTasksPanel({
   return (
     <section>
       <div className="mb-2 flex items-baseline justify-between px-1.5">
-        <h2 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
           Tareas más antiguas · {tasks.length}
         </h2>
       </div>
@@ -246,14 +246,14 @@ function OldestPendingTasksPanel({
                       </span>
                     )}
                   </div>
-                  <p className="hidden text-[11px] text-faded sm:block">
+                  <p className="hidden font-mono text-[12px] text-faded sm:block">
                     Asignada para {shortDate(task.scheduledDate)}
                   </p>
                 </div>
 
                 <span
                   className={cn(
-                    "hidden shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium sm:flex",
+                    "flex shrink-0 items-center gap-1 rounded-[4px] px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums",
                     task.taskAge >= 30
                       ? "bg-danger-soft text-danger"
                       : task.taskAge >= 14
@@ -269,11 +269,12 @@ function OldestPendingTasksPanel({
                 </span>
 
                 {actions && (
-                  <div className="flex shrink-0 items-center transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
+                  <div className="flex shrink-0 items-center transition-opacity focus-within:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
                     <Button
                       variant="ghost"
                       size="iconSm"
                       title="Asignar para hoy"
+                      aria-label={`Asignar «${task.title}» para hoy`}
                       onClick={() =>
                         actions.update.mutate({
                           id: task.id,
@@ -287,6 +288,7 @@ function OldestPendingTasksPanel({
                       variant="ghost"
                       size="iconSm"
                       title="Mandar al archivo"
+                      aria-label={`Mandar «${task.title}» al archivo`}
                       onClick={() => actions.archive.mutate(task.id)}
                     >
                       <Archive className="size-3.5" />
@@ -318,7 +320,7 @@ function WeeklyColumnsSection({
   return (
     <section>
       <div className="mb-3 flex items-baseline justify-between px-1">
-        <h2 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
           Completadas últimos 5 días · {weekTotal}
         </h2>
       </div>
@@ -341,14 +343,14 @@ function WeeklyColumnsSection({
               {/* Encabezado del día */}
               <div className="mb-2 flex items-baseline justify-between border-b border-border/60 pb-1.5">
                 <div className="min-w-0">
-                  <p className="truncate text-[13px] font-semibold leading-tight text-foreground">
+                  <p className="truncate font-serif text-[15px] font-normal leading-tight text-foreground">
                     {title}
                   </p>
-                  <p className="text-[11px] text-faded">{subtitle}</p>
+                  <p className="font-mono text-[11px] text-faded">{subtitle}</p>
                 </div>
                 <span
                   className={cn(
-                    "shrink-0 text-[11px] font-medium tabular-nums",
+                    "shrink-0 font-mono text-[11px] font-medium tabular-nums",
                     hasTasks ? "text-success" : "text-faded",
                   )}
                 >
@@ -406,7 +408,7 @@ function WeeklyTaskItem({
                 date: task.completedOn,
               })
             }
-            className="mt-0.5 shrink-0 text-success transition-opacity hover:opacity-75"
+            className="-ml-1 -mt-0.5 grid size-6 shrink-0 place-items-center rounded text-success transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
             title="Desmarcar"
             aria-label={`Desmarcar ${task.title}`}
           >
@@ -416,13 +418,13 @@ function WeeklyTaskItem({
           <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success" />
         )}
 
-        <span className="line-clamp-2 text-[12px] leading-snug text-foreground">
+        <span className="line-clamp-2 text-[13px] leading-snug text-foreground">
           {task.title}
         </span>
       </div>
 
       {folder && (
-        <div className="mt-0.5 flex items-center gap-1 pl-5 text-[10px] text-faded">
+        <div className="mt-0.5 flex items-center gap-1 pl-5 font-mono text-[11px] text-faded">
           <span className={cn("size-1.5 shrink-0 rounded-full", colorDot(folder.color))} />
           <span className="truncate">{folder.name}</span>
         </div>

@@ -50,9 +50,9 @@ export function TaskCircle({ completed, fresh, small, completing: completingProp
       disabled={isCompleting}
       onClick={handleClick}
       className={cn(
-        "grid shrink-0 place-items-center rounded-full border-2 transition-colors",
+        "relative grid shrink-0 place-items-center rounded-full border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 before:absolute before:-inset-2 before:content-['']",
         small ? "size-[18px]" : "size-[22px]",
-        !isDone && "border-border bg-transparent hover:border-accent",
+        !isDone && "border-muted-foreground/75 bg-transparent hover:border-accent",
         isDone && isFresh && "border-accent bg-accent",
         isDone && !isFresh && "border-faded bg-faded",
         isCompleting && "animate-check-pop",
@@ -61,7 +61,10 @@ export function TaskCircle({ completed, fresh, small, completing: completingProp
       {isDone && (
         <Check
           strokeWidth={3}
-          className={cn("text-surface", small ? "size-2.5" : "size-3")}
+          className={cn(
+            isFresh ? "text-accent-foreground" : "text-surface",
+            small ? "size-2.5" : "size-3",
+          )}
         />
       )}
     </button>

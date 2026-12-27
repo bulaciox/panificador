@@ -38,11 +38,21 @@ export function useCounts() {
   return useQuery({ queryKey: ["counts"], queryFn: () => api.counts() });
 }
 
+export interface TaskNotification {
+  message: string;
+  undoLabel?: string;
+  onUndo?: () => void;
+}
+
 /**
  * Todas las acciones sobre tareas, con invalidación selectiva de caché según el alcance
- * de cada mutación y notificación de errores opcional.
+ * de cada mutación, notificación de errores y avisos discretos con deshacer.
  */
-export function useTaskActions(viewedDate: string, onError?: (message: string) => void) {
+export function useTaskActions(
+  viewedDate: string,
+  onError?: (message: string) => void,
+  onNotify?: (notice: TaskNotification) => void,
+) {
   const queryClient = useQueryClient();
 
   const invalidate = (keys: readonly string[]) => {
@@ -119,20 +129,38 @@ export function useTaskActions(viewedDate: string, onError?: (message: string) =
 
   const archive = useMutation({
     mutationFn: api.archiveTask,
-    onSuccess: () => invalidate(ALL_TASK_VIEWS),
+    onSuccess: (_data, id) => {
+      invalidate(ALL_TASK_VIEWS);
+      onNotify?.({
+        message: "Mandada al archivo.",
+        onUndo: () => unarchive.mutate({ id, date: viewedDate }),
+      });
+    },
     onError: handleError,
   });
 
   const unarchive = useMutation({
     mutationFn: ({ id, date }: { id: string; date: string }) => api.unarchive(id, date),
-    onSuccess: () => invalidate(ALL_TASK_VIEWS),
+    onSuccess: (_data, { id }) => {
+      invalidate(ALL_TASK_VIEWS);
+      onNotify?.({
+        message: "Devuelta a hoy.",
+        onUndo: () => archive.mutate(id),
+      });
+    },
     onError: handleError,
   });
 
   const hide = useMutation({
     mutationFn: ({ id, date }: { id: string; date?: string }) =>
       api.hide(id, date ?? viewedDate),
-    onSuccess: () => invalidate(["day", "hidden", "counts"]),
+    onSuccess: (_data, { id }) => {
+      invalidate(["day", "hidden", "counts"]);
+      onNotify?.({
+        message: "Oculta por hoy.",
+        onUndo: () => unhide.mutate(id),
+      });
+    },
     onError: handleError,
   });
 

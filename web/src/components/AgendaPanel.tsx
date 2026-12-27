@@ -65,6 +65,7 @@ export function AgendaPanel({
       )}
 
       <aside
+        aria-label="Agenda del día"
         className={cn(
           // Base: panel deslizante desde la derecha.
           "fixed inset-y-0 right-0 z-30 flex w-full max-w-sm flex-col border-l border-border bg-background shadow-xl transition-transform duration-200 sm:w-[380px]",

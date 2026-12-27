@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import {
   Archive,
   CalendarDays,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   CornerDownRight,
   EyeOff,
   Flag,
@@ -49,6 +51,9 @@ interface TaskRowProps {
   /** Dentro de una carpeta sobra repetir a qué carpeta pertenece cada tarea. */
   showFolder?: boolean;
   depth?: number;
+  /** Reordenación manual cuando no se ordena por prioridad. */
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
 }
 
 export function TaskRow({
@@ -60,6 +65,8 @@ export function TaskRow({
   canHide = true,
   showFolder = true,
   depth = 0,
+  onMoveUp,
+  onMoveDown,
 }: TaskRowProps) {
   const folders = useFolderList();
   const folder = folders.find((item) => item.id === task.folderId);
@@ -178,41 +185,39 @@ export function TaskRow({
           </button>
         )}
 
-        {/* Viene arrastrada de días anteriores (oculta en móvil para no aplastar el título) */}
-        {task.carriedOver && !done && (
-          <span className="hidden shrink-0 items-center gap-1 rounded-[4px] bg-carry-soft px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-carry sm:flex">
-            <RotateCcw className="size-3" />
-            {carriedLabel(task.daysCarried)}
-          </span>
-        )}
-
-        {/* Tarea estancada: creada hace semanas/meses y sigue pendiente (oculta en móvil) */}
-        {depth === 0 && !done && task.taskAge >= 7 && (
+        {/* Insignia temporal única en tareas raíz (sin duplicar arrastre + antigüedad, ni repetir en subtareas).
+            Usa @container para replegarse automáticamente cuando la Agenda estrecha la columna principal. */}
+        {depth === 0 && !done && (task.carriedOver || task.taskAge >= 7) && (
           <span
             className={cn(
-              "hidden shrink-0 items-center gap-1 rounded-[4px] px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums sm:flex",
+              "hidden shrink-0 items-center gap-1 rounded-[4px] px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums @[540px]:flex",
               task.taskAge >= 30
                 ? "bg-danger-soft text-danger"
                 : task.taskAge >= 14
                   ? "bg-warning-soft text-warning"
                   : "bg-carry-soft text-carry",
             )}
-            title={`Creada hace ${task.taskAge} días`}
+            title={
+              task.carriedOver && task.taskAge >= 7
+                ? `Arrastrada ${carriedLabel(task.daysCarried)} · creada hace ${task.taskAge} días`
+                : task.carriedOver
+                  ? `Arrastrada ${carriedLabel(task.daysCarried)}`
+                  : `Creada hace ${task.taskAge} días`
+            }
           >
-            <Hourglass className="size-3" />
-            {staleLabel(task.taskAge)}
+            {task.carriedOver ? <RotateCcw className="size-3" /> : <Hourglass className="size-3" />}
+            {task.carriedOver ? carriedLabel(task.daysCarried) : staleLabel(task.taskAge)}
           </span>
         )}
 
         {/* Hora planificada: pulsable para asignar o cambiar directamente.
-            Si ya tiene hora se ve siempre; si no, solo aparece en escritorio al pasar el cursor
-            (en móvil no debe ocupar ancho invisible). */}
+            Si ya tiene hora se ve siempre; si no, aparece al pasar el cursor o al enfocar con teclado. */}
         {depth === 0 && (task.plannedStart || !done) && (
           <PlanPill
             className={
               task.plannedStart
                 ? ""
-                : "hidden md:flex md:opacity-0 md:group-hover:opacity-100"
+                : "hidden @[460px]:flex @[460px]:opacity-0 @[460px]:focus-visible:opacity-100 @[460px]:group-hover:opacity-100"
             }
             currentStart={task.plannedStart}
             currentMinutes={task.plannedMinutes}
@@ -224,16 +229,15 @@ export function TaskRow({
         )}
 
         {showDate && !task.carriedOver && (
-          <span className="hidden shrink-0 font-mono text-[11px] tabular-nums text-faded sm:inline">
+          <span className="hidden shrink-0 font-mono text-[11px] tabular-nums text-faded @[540px]:inline">
             {shortDate(task.scheduledDate)}
           </span>
         )}
 
-        {/* En Hoy y en Futuras se ve de qué carpeta viene cada tarea.
-            En pantallas estrechas se oculta: el título manda. */}
+        {/* En Hoy y en Futuras se ve de qué carpeta viene cada tarea cuando hay anchura suficiente. */}
         {folder && showFolder && depth === 0 && (
           <span
-            className="hidden shrink-0 items-center gap-1 text-[11px] text-faded sm:flex"
+            className="hidden shrink-0 items-center gap-1 font-mono text-[11px] text-faded @[580px]:flex"
             title={folder.name}
           >
             <span className={cn("size-2 rounded-full", colorDot(folder.color))} />
@@ -245,7 +249,9 @@ export function TaskRow({
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            className="flex shrink-0 items-center gap-0.5 rounded px-1 font-mono text-[11px] tabular-nums text-muted-foreground hover:text-foreground"
+            aria-expanded={expanded}
+            aria-label={`${expanded ? "Ocultar" : "Mostrar"} subtareas de ${task.title} (${doneChildren} de ${children.length} hechas)`}
+            className="flex h-6 shrink-0 items-center gap-0.5 rounded px-1.5 font-mono text-[11px] tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
           >
             <ChevronRight
               className={cn("size-3 transition-transform", expanded && "rotate-90")}
@@ -263,6 +269,30 @@ export function TaskRow({
 
         {/* Sin ratón no hay hover: en móvil las acciones se ven siempre. */}
         <div className="flex shrink-0 items-center transition-opacity focus-within:opacity-100 md:opacity-0 md:group-hover:opacity-100">
+          {!sortByPriority && (onMoveUp || onMoveDown) && (
+            <div className="hidden items-center @[520px]:flex">
+              <Button
+                variant="ghost"
+                size="iconSm"
+                disabled={!onMoveUp}
+                title="Subir en la lista"
+                aria-label={`Subir «${task.title}»`}
+                onClick={onMoveUp}
+              >
+                <ChevronUp className="size-3.5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="iconSm"
+                disabled={!onMoveDown}
+                title="Bajar en la lista"
+                aria-label={`Bajar «${task.title}»`}
+                onClick={onMoveDown}
+              >
+                <ChevronDown className="size-3.5" />
+              </Button>
+            </div>
+          )}
           {depth < 2 && (
             <Button
               variant="ghost"
@@ -415,6 +445,24 @@ export function TaskRow({
 
               <DropdownMenuSeparator />
 
+              {!sortByPriority && (onMoveUp || onMoveDown) && (
+                <>
+                  {onMoveUp && (
+                    <DropdownMenuItem onSelect={onMoveUp}>
+                      <ChevronUp />
+                      Subir en la lista
+                    </DropdownMenuItem>
+                  )}
+                  {onMoveDown && (
+                    <DropdownMenuItem onSelect={onMoveDown}>
+                      <ChevronDown />
+                      Bajar en la lista
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuSeparator />
+                </>
+              )}
+
               {!done && canHide && (
                 <DropdownMenuItem
                   onSelect={() => actions.hide.mutate({ id: task.id, date: viewedDate })}
@@ -429,7 +477,11 @@ export function TaskRow({
               </DropdownMenuItem>
               <DropdownMenuItem
                 variant="danger"
-                onSelect={() => actions.remove.mutate(task.id)}
+                onSelect={() => {
+                  if (window.confirm(`¿Eliminar «${task.title}»?`)) {
+                    actions.remove.mutate(task.id);
+                  }
+                }}
               >
                 <Trash2 />
                 Eliminar

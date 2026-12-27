@@ -71,14 +71,15 @@ export function DayHeader({ date, onChange, action, agendaOpen, onToggleAgenda, 
             <Button
               variant={agendaOpen ? "subtle" : "ghost"}
               size="sm"
-              title={agendaOpen ? "Cerrar agenda del día" : "Abrir agenda del día"}
+              aria-pressed={agendaOpen}
+              title={agendaOpen ? "Cerrar agenda del día (A)" : "Abrir agenda del día (A)"}
               onClick={onToggleAgenda}
             >
               <CalendarClock className="size-4" />
               Agenda
             </Button>
             {date !== today && (
-              <Button variant="subtle" size="sm" onClick={() => onChange(today)}>
+              <Button variant="subtle" size="sm" title="Volver a hoy (T)" onClick={() => onChange(today)}>
                 <span className="sm:hidden">Hoy</span>
                 <span className="hidden sm:inline">Volver a hoy</span>
               </Button>
@@ -88,7 +89,8 @@ export function DayHeader({ date, onChange, action, agendaOpen, onToggleAgenda, 
             <Button
               variant="outline"
               size="icon"
-              title="Día anterior"
+              title="Día anterior ([)"
+              aria-label="Día anterior"
               onClick={() => onChange(shiftIso(date, -1))}
             >
               <ChevronLeft className="size-4" />
@@ -96,7 +98,8 @@ export function DayHeader({ date, onChange, action, agendaOpen, onToggleAgenda, 
             <Button
               variant="outline"
               size="icon"
-              title="Día siguiente"
+              title="Día siguiente (])"
+              aria-label="Día siguiente"
               onClick={() => onChange(shiftIso(date, 1))}
             >
               <ChevronRight className="size-4" />

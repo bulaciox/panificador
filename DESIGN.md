@@ -9,14 +9,14 @@ colors:
   slate-caption: "#63636a"
   ash-note: "#6e6e73"
   hairline-light: "#e9e9eb"
-  cobalt-studio: "#2a6df4"
-  cobalt-wash: "#e8f0ff"
-  vermilion-alert: "#d9383e"
-  vermilion-wash: "rgba(217, 56, 62, 0.1)"
-  ochre-warning: "#b45309"
-  ochre-wash: "rgba(180, 83, 9, 0.11)"
-  umber-carry: "#9a5b0c"
-  umber-wash: "rgba(154, 91, 12, 0.11)"
+  cobalt-studio: "#2260e6"
+  cobalt-wash: "#eef3ff"
+  vermilion-alert: "#c8282f"
+  vermilion-wash: "rgba(200, 40, 47, 0.1)"
+  ochre-warning: "#9a4406"
+  ochre-wash: "rgba(154, 68, 6, 0.1)"
+  umber-carry: "#925208"
+  umber-wash: "rgba(146, 82, 8, 0.1)"
   viridian-done: "#047857"
   viridian-wash: "rgba(4, 120, 87, 0.12)"
   archival-board: "#b2b8c2"
@@ -24,14 +24,14 @@ colors:
   charcoal-ink: "#090b0e"
   archival-muted: "#a6afbe"
   pewter-caption: "#2e3440"
-  pewter-note: "#3d4552"
+  pewter-note: "#2f3642"
   hairline-archival: "#98a1af"
-  cobalt-archival: "#1d4ed8"
+  cobalt-archival: "#163fb3"
   cobalt-archival-wash: "#b3ccf5"
-  crimson-archival: "#8c1616"
-  burnt-sienna-archival: "#7c2d12"
-  sepia-archival: "#71320a"
-  pine-archival: "#065f46"
+  crimson-archival: "#7f1010"
+  burnt-sienna-archival: "#6b250c"
+  sepia-archival: "#5f2807"
+  pine-archival: "#044d38"
   obsidian-room: "#0e0e11"
   slate-plinth: "#17171b"
   chalk-ink: "#f2f2f4"
@@ -174,19 +174,19 @@ La identidad preserva íntegramente los tres soportes cromáticos existentes de 
 Tres soportes lumínicos planos que comparten exactamente la misma arquitectura semántica y reservan el azul cobalto como única firma de acción principal.
 
 ### Primary
-- **Cobalt Studio** (`#2a6df4`, tema Claro) / **Cobalt Archival** (`#1d4ed8`, tema Gris) / **Cobalt Luminous** (`#4c8dff`, tema Oscuro): único acento interactivo principal. Se usa en el botón primario, el círculo completado hoy, el indicador de vista activa en la barra lateral, los bordes de foco y la marca de progreso total cumplido.
-- **Cobalt Wash** (`#e8f0ff` Claro / `#b3ccf5` Gris / `#16233c` Oscuro): tinte suave de selección de bloques de agenda, etiquetas activas y fondos de énfasis sutil.
+- **Cobalt Studio** (`#2260e6`, tema Claro) / **Cobalt Archival** (`#163fb3`, tema Gris) / **Cobalt Luminous** (`#4c8dff`, tema Oscuro, con texto oscuro `#090b0e` sobre relleno cobalto para cumplir WCAG AA): único acento interactivo principal. Se usa en el botón primario, el círculo completado hoy, el indicador de vista activa en la barra lateral, los bordes de foco y la marca de progreso total cumplido.
+- **Cobalt Wash** (`#eef3ff` Claro / `#b3ccf5` Gris / `#16233c` Oscuro): tinte suave de selección de bloques de agenda, etiquetas activas y fondos de énfasis sutil.
 
 ### Neutral
 - **Tema Claro — Papel Algodón**: lienzo y superficie en **Cotton Paper** (`#ffffff`), tinta principal en **Graphite Ink** (`#111114`), fondo de barra lateral y estados suaves en **Linen Muted** (`#f6f6f7`), texto secundario en **Slate Caption** (`#63636a`), anotaciones tenues en **Ash Note** (`#6e6e73`) y filetes de 1px en **Hairline Light** (`#e9e9eb`).
-- **Tema Gris — Cartón de Archivo**: lienzo mate en **Archival Board** (`#b2b8c2`), superficies activas en **Archival Plate** (`#c4cad4`), tinta profunda en **Charcoal Ink** (`#090b0e`), reposo en **Archival Muted** (`#a6afbe`), texto secundario en **Pewter Caption** (`#2e3440`), anotaciones en **Pewter Note** (`#3d4552`) y filetes en **Hairline Archival** (`#98a1af`).
+- **Tema Gris — Cartón de Archivo**: lienzo mate en **Archival Board** (`#b2b8c2`), superficies activas en **Archival Plate** (`#c4cad4`), tinta profunda en **Charcoal Ink** (`#090b0e`), reposo en **Archival Muted** (`#a6afbe`), texto secundario en **Pewter Caption** (`#2e3440`), anotaciones en **Pewter Note** (`#2f3642`) y filetes en **Hairline Archival** (`#98a1af`).
 - **Tema Oscuro — Sala de Obsidiana**: fondo en **Obsidian Room** (`#0e0e11`), superficies elevadas en **Slate Plinth** (`#17171b`), tinta en **Chalk Ink** (`#f2f2f4`), estados suaves en **Obsidian Muted** (`#1d1d22`), texto secundario en **Silver Caption** (`#9a9aa6`), notas en **Smoke Note** (`#8a8a96`) y filetes en **Hairline Dark** (`#26262c`).
 
 ### Semantic & Taxonomic
-- **Peligro / Prioridad Alta**: **Vermilion Alert** (`#d9383e` Claro / `#8c1616` Gris / `#ff7a80` Oscuro) con lavado al 10–15%.
-- **Aviso / Prioridad Media**: **Ochre Warning** (`#b45309` Claro / `#7c2d12` Gris / `#f5b953` Oscuro).
-- **Arrastre de días anteriores**: **Umber Carry** (`#9a5b0c` Claro / `#71320a` Gris / `#e0a95c` Oscuro) con lavado suave para píldoras de arrastre (`de ayer`, `hace 3 días`).
-- **Éxito / Rachas**: **Viridian Done** (`#047857` Claro / `#065f46` Gris / `#34d399` Oscuro).
+- **Peligro / Prioridad Alta**: **Vermilion Alert** (`#c8282f` Claro / `#7f1010` Gris / `#ff7a80` Oscuro) con lavado al 10–15%.
+- **Aviso / Prioridad Media**: **Ochre Warning** (`#9a4406` Claro / `#6b250c` Gris / `#f5b953` Oscuro).
+- **Arrastre de días anteriores**: **Umber Carry** (`#925208` Claro / `#5f2807` Gris / `#e0a95c` Oscuro) con lavado suave para píldoras de arrastre (`de ayer`, `hace 3 días`).
+- **Éxito / Rachas**: **Viridian Done** (`#047857` Claro / `#044d38` Gris / `#34d399` Oscuro con tinta `#090b0e` sobre relleno sólido).
 - **Carpetas y Hábitos**: paleta taxonómica puntual de 6 pigmentos (`blue #3b82f6`, `violet #8b5cf6`, `green #22c55e`, `amber #f59e0b`, `rose #f43f5e`, `teal #14b8a6` para carpetas; escala RGB con opacidad progresiva en 6 pasos de racha para hábitos).
 
 ### Named Rules

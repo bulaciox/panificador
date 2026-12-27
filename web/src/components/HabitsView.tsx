@@ -41,9 +41,10 @@ import { cn } from "@/lib/utils";
 const EMPTY: Habit[] = [];
 
 // Medidas de la rejilla, para calcular cuántos días caben en el ancho disponible.
-const NAME_WIDTH = 116;
-const CELL_WIDTH = 56;
-const COUNTS_WIDTH = 138;
+const NAME_WIDTH = 120;
+const CELL_WIDTH = 52;
+const COL_GAP = 4;
+const COUNTS_WIDTH = 152;
 /** Hoy y los tres días anteriores: lo mínimo que se muestra, aunque la pantalla sea pequeña. */
 const MIN_DAYS = 4;
 /** Por debajo de este ancho los contadores de semana, mes y año estorban más que ayudan. */
@@ -82,7 +83,7 @@ export function HabitsView({
   // En pantalla pequeña, hoy y los tres días anteriores, sin contadores: todo de un vistazo.
   // A partir de ahí se añaden días hacia atrás según el sitio que haya, hasta las dos semanas.
   const showCounts = width >= COUNTS_MIN_WIDTH;
-  const fitting = Math.floor((width - NAME_WIDTH - COUNTS_WIDTH) / CELL_WIDTH);
+  const fitting = Math.floor((width - NAME_WIDTH - COUNTS_WIDTH) / (CELL_WIDTH + COL_GAP));
   const dayCount =
     width === 0
       ? days.length
@@ -119,18 +120,18 @@ export function HabitsView({
         ) : (
         <div>
           {/* cabecera de días */}
-          <div className="grid items-end" style={{ gridTemplateColumns: columns }}>
+          <div className="grid items-end gap-x-1" style={{ gridTemplateColumns: columns }}>
             <div />
             {visibleDays.map((day) => (
               <div key={day} className="pb-1.5 text-center">
-                <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+                <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
                   {weekdayAbbr(day)}
                 </div>
                 <div
                   className={cn(
-                    "mx-auto mt-0.5 grid size-[22px] place-items-center font-mono text-[12px] tabular-nums",
+                    "mx-auto mt-0.5 grid size-[24px] place-items-center font-mono text-[12px] tabular-nums",
                     day === today
-                      ? "rounded-full bg-accent font-medium text-white"
+                      ? "rounded-full bg-accent font-medium text-accent-foreground"
                       : "text-foreground",
                   )}
                 >
@@ -139,10 +140,10 @@ export function HabitsView({
               </div>
             ))}
             {showCounts &&
-              ["semana", "mes", "año"].map((label) => (
+              ["sem", "mes", "año"].map((label) => (
                 <div
                   key={label}
-                  className="pb-2 text-center text-[10px] leading-tight text-muted-foreground"
+                  className="pb-2 text-center font-mono text-[11px] uppercase tracking-[0.06em] leading-tight text-muted-foreground"
                 >
                   {label}
                 </div>
@@ -150,10 +151,11 @@ export function HabitsView({
           </div>
 
           {/* una fila por hábito */}
+          <div className="space-y-1">
           {list.map((habit, index) => (
             <div
               key={habit.id}
-              className="group grid items-stretch"
+              className="group grid items-stretch gap-x-1"
               style={{ gridTemplateColumns: columns }}
             >
               {renaming === habit.id ? (
@@ -172,16 +174,16 @@ export function HabitsView({
                 <div className="flex min-w-0 items-center gap-1 pr-2">
                   {/* Flechas de orden: con ratón solo asoman al pasar por la fila; en pantalla
                       táctil no hay cursor que las revele, así que ahí se quedan visibles. */}
-                  <div className="-ml-0.5 flex shrink-0 flex-col transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
+                  <div className="-ml-1 flex shrink-0 flex-col transition-opacity focus-within:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
                     <button
                       type="button"
                       aria-label={`Subir ${habit.name}`}
                       title="Subir"
                       disabled={index === 0}
                       onClick={() => move(habit.id, -1)}
-                      className="rounded py-[2px] text-faded hover:text-foreground disabled:opacity-30 disabled:hover:text-faded"
+                      className="grid size-6 place-items-center rounded text-faded hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-faded"
                     >
-                      <ChevronUp className="size-3.5 md:size-3" />
+                      <ChevronUp className="size-3.5" />
                     </button>
                     <button
                       type="button"
@@ -189,9 +191,9 @@ export function HabitsView({
                       title="Bajar"
                       disabled={index === list.length - 1}
                       onClick={() => move(habit.id, 1)}
-                      className="rounded py-[2px] text-faded hover:text-foreground disabled:opacity-30 disabled:hover:text-faded"
+                      className="grid size-6 place-items-center rounded text-faded hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-faded"
                     >
-                      <ChevronDown className="size-3.5 md:size-3" />
+                      <ChevronDown className="size-3.5" />
                     </button>
                   </div>
 
@@ -207,7 +209,11 @@ export function HabitsView({
                     onColor={(color) =>
                       actions.update.mutate({ id: habit.id, input: { color } })
                     }
-                    onDelete={() => actions.remove.mutate(habit.id)}
+                    onDelete={() => {
+                      if (window.confirm(`¿Eliminar el hábito «${habit.name}» y todo su historial?`)) {
+                        actions.remove.mutate(habit.id);
+                      }
+                    }}
                   />
                 </div>
               )}
@@ -235,6 +241,7 @@ export function HabitsView({
               )}
             </div>
           ))}
+          </div>
         </div>
         )}
       </div>
@@ -271,7 +278,7 @@ export function HabitsView({
       )}
 
       {list.length > 0 && (
-        <p className="mt-4 text-[12px] leading-relaxed text-faded">
+        <p className="mt-5 max-w-prose text-[12px] leading-relaxed text-faded">
           Un clic marca el día como hecho y el color sube de intensidad. Un segundo clic lo deja
           en diagonal: día saltado, que conserva el color sin hacerlo crecer. No se pueden saltar
           más de dos días seguidos. Un tercer clic borra la marca. Las flechas de la izquierda
@@ -321,11 +328,15 @@ function HabitCell({
       aria-label={`${habit.name}, ${day.date}: ${label}`}
       style={style}
       className={cn(
-        "h-14 w-full transition-[box-shadow]",
-        !day.state && (weekend ? "bg-muted" : "bg-transparent"),
+        "h-12 w-full rounded-[4px] border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60",
+        day.state
+          ? "border-transparent"
+          : weekend
+            ? "border-border bg-muted/85"
+            : "border-border/75 bg-surface/40",
         future
           ? "cursor-default opacity-40"
-          : "hover:inset-ring-2 hover:inset-ring-accent/40",
+          : "hover:border-accent/60",
       )}
     />
   );
@@ -333,7 +344,7 @@ function HabitCell({
 
 function Count({ value }: { value: number }) {
   return (
-    <div className="grid h-14 place-items-center text-[13px] tabular-nums text-muted-foreground">
+    <div className="grid h-12 place-items-center font-mono text-[12px] tabular-nums text-muted-foreground">
       {value}
     </div>
   );
@@ -357,7 +368,8 @@ function HabitMenu({
           variant="ghost"
           size="iconSm"
           title="Opciones del hábito"
-          className="shrink-0 transition-opacity data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+          aria-label={`Opciones de ${habit.name}`}
+          className="shrink-0 transition-opacity focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
         >
           <MoreHorizontal className="size-4" />
         </Button>

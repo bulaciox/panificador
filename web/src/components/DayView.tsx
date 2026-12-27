@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { EyeOff, Undo2 } from "lucide-react";
 
 import { TaskRow } from "@/components/TaskRow";
 import { Button } from "@/components/ui/button";
+import { useManualOrder } from "@/hooks/useManualOrder";
 import type { TaskActions } from "@/hooks/useTasks";
 import type { Day, Task } from "@/lib/api";
 
@@ -68,6 +69,7 @@ export function DayView({
         actions={actions}
         sortByPriority={sortByPriority}
         day={day}
+        reorderable
       />
 
       {completed.length > 0 && (
@@ -88,6 +90,7 @@ export function DayView({
           actions={actions}
           sortByPriority={sortByPriority}
           day={day}
+          reorderable
         />
       )}
 
@@ -103,6 +106,7 @@ export function DayView({
           actions={actions}
           sortByPriority={sortByPriority}
           day={day}
+          reorderable
         />
       )}
 
@@ -118,10 +122,27 @@ interface SectionProps {
   actions: TaskActions;
   sortByPriority: boolean;
   day: Day | undefined;
+  reorderable?: boolean;
 }
 
-function Section({ label, hint, tasks, actions, sortByPriority, day }: SectionProps) {
-  if (tasks.length === 0) return null;
+function Section({
+  label,
+  hint,
+  tasks,
+  actions,
+  sortByPriority,
+  day,
+  reorderable = false,
+}: SectionProps) {
+  const stableTasks = useMemo(() => tasks, [tasks]);
+  const { order, move } = useManualOrder(stableTasks, (orderedIds) =>
+    actions.reorder.mutate(orderedIds),
+  );
+  const items = reorderable && !sortByPriority ? order : tasks;
+
+  if (items.length === 0) return null;
+
+  const canReorder = reorderable && !sortByPriority && items.length > 1;
 
   return (
     <section>
@@ -134,13 +155,17 @@ function Section({ label, hint, tasks, actions, sortByPriority, day }: SectionPr
         </div>
       )}
       <ul>
-        {tasks.map((task) => (
+        {items.map((task, index) => (
           <TaskRow
             key={task.id}
             task={task}
             viewedDate={day?.date ?? task.scheduledDate}
             actions={actions}
             sortByPriority={sortByPriority}
+            onMoveUp={canReorder && index > 0 ? () => move(task.id, -1) : undefined}
+            onMoveDown={
+              canReorder && index < items.length - 1 ? () => move(task.id, 1) : undefined
+            }
           />
         ))}
       </ul>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Archive,
   ArrowDownWideNarrow,
@@ -119,7 +119,7 @@ export function StaleTasksView({
           <button
             type="button"
             onClick={dismissBanner}
-            className="shrink-0 rounded p-1 text-faded hover:bg-muted hover:text-foreground"
+            className="grid size-6 shrink-0 place-items-center rounded text-faded hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
             title="Cerrar consejo"
             aria-label="Cerrar consejo"
           >
@@ -129,19 +129,19 @@ export function StaleTasksView({
       )}
 
       {/* ── Resumen compacto en línea ── */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[13px] tabular-nums text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 font-mono text-[12px] tabular-nums text-muted-foreground">
         <span>
-          <strong className="font-semibold text-foreground">{counts.all}</strong> acumuladas
+          <strong className="font-medium text-foreground">{counts.all}</strong> acumuladas
         </span>
         {oldestAge > 0 && (
           <span>
             Más antigua:{" "}
-            <strong className="font-semibold text-foreground">{staleLabel(oldestAge)}</strong>
+            <strong className="font-medium text-foreground">{staleLabel(oldestAge)}</strong>
           </span>
         )}
         {counts.critical > 0 && (
           <span>
-            <strong className="font-semibold text-danger">{counts.critical}</strong>{" "}
+            <strong className="font-medium text-danger">{counts.critical}</strong>{" "}
             {counts.critical === 1 ? "crítica" : "críticas"} (+30d)
           </span>
         )}
@@ -149,10 +149,11 @@ export function StaleTasksView({
 
       {/* ── Filtros, buscador y ordenación (Radix DropdownMenu) ── */}
       <div className="flex flex-col gap-2.5 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filtrar por antigüedad">
           <Button
             variant={filter === "all" ? "subtle" : "ghost"}
             size="sm"
+            aria-pressed={filter === "all"}
             onClick={() => setFilter("all")}
           >
             Todas ({counts.all})
@@ -160,6 +161,7 @@ export function StaleTasksView({
           <Button
             variant={filter === "critical" ? "subtle" : "ghost"}
             size="sm"
+            aria-pressed={filter === "critical"}
             onClick={() => setFilter("critical")}
             className={cn(counts.critical > 0 && "text-danger")}
           >
@@ -168,6 +170,7 @@ export function StaleTasksView({
           <Button
             variant={filter === "stale" ? "subtle" : "ghost"}
             size="sm"
+            aria-pressed={filter === "stale"}
             onClick={() => setFilter("stale")}
             className={cn(counts.stale > 0 && "text-warning")}
           >
@@ -176,6 +179,7 @@ export function StaleTasksView({
           <Button
             variant={filter === "aging" ? "subtle" : "ghost"}
             size="sm"
+            aria-pressed={filter === "aging"}
             onClick={() => setFilter("aging")}
             className={cn(counts.aging > 0 && "text-carry")}
           >
@@ -194,7 +198,7 @@ export function StaleTasksView({
               placeholder="Buscar…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-8 w-full rounded-lg border border-border bg-surface pl-8 pr-7 text-[13px] text-foreground placeholder:text-faded focus:border-accent focus:outline-none"
+              className="h-8 w-full rounded-md border border-border bg-surface pl-8 pr-7 text-[13px] text-foreground placeholder:text-faded focus:border-accent focus:outline-none"
             />
             {search && (
               <button
@@ -335,7 +339,7 @@ function RefocusTaskRow({
         completing && "pointer-events-none animate-task-complete",
       )}
     >
-      <div className="group flex items-center gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-muted/60 sm:gap-3">
+      <div className="group flex items-center gap-2.5 rounded-md px-2 py-2 transition-colors hover:bg-muted/60 sm:gap-3">
         <TaskCircle
           completed={task.isCompleted}
           fresh={task.completedOnViewedDay}
@@ -373,7 +377,7 @@ function RefocusTaskRow({
 
         {folder && (
           <span
-            className="hidden shrink-0 items-center gap-1 text-[11px] text-faded md:flex"
+            className="hidden shrink-0 items-center gap-1 font-mono text-[11px] text-faded md:flex"
             title={folder.name}
           >
             <span className={cn("size-2 rounded-full", colorDot(folder.color))} />
@@ -383,7 +387,7 @@ function RefocusTaskRow({
 
         <span
           className={cn(
-            "flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium",
+            "flex shrink-0 items-center gap-1 rounded-[4px] px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums",
             agePillClass,
           )}
           title={`Creada hace ${task.taskAge} días · asignada para ${shortDate(task.scheduledDate)}`}
@@ -392,16 +396,17 @@ function RefocusTaskRow({
           {staleLabel(task.taskAge)}
         </span>
 
-        {/* Acciones: botón Reenfocar + atajos rápidos en el menú ⋯ */}
+        {/* Acciones: botón Reenfocar neutro + atajos rápidos en el menú ⋯ */}
         <div className="flex shrink-0 items-center gap-0.5">
           <Button
-            variant="subtle"
+            variant="outline"
             size="sm"
             onClick={onOpenRefocusModal}
-            className="h-7 gap-1 px-2 text-[12px] text-accent"
+            className="h-7 gap-1 px-2 text-[12px]"
             title="Abrir asistente de reenfoque"
+            aria-label={`Reenfocar ${task.title}`}
           >
-            <Compass className="size-3.5" />
+            <Compass className="size-3.5 text-muted-foreground" />
             <span className="hidden sm:inline">Reenfocar</span>
           </Button>
 
@@ -506,6 +511,7 @@ function RefocusWizardModal({
     "micro" | "lower_bar" | "timebox" | "archive"
   >("micro");
   const [customMicroStep, setCustomMicroStep] = useState("");
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const suggestedMicroSteps = [
     "Escribir solo 2 frases de borrador inicial",
@@ -515,11 +521,47 @@ function RefocusWizardModal({
   ];
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+
+    const getFocusable = () => {
+      const root = dialogRef.current;
+      if (!root) return [];
+      return Array.from(
+        root.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
     };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab") return;
+
+      const focusable = getFocusable();
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === first || !dialogRef.current?.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !dialogRef.current?.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      previouslyFocused?.focus();
+    };
   }, [onClose]);
 
   const handleApplyStrategy = () => {
@@ -541,7 +583,7 @@ function RefocusWizardModal({
       );
     } else if (selectedStrategy === "lower_bar") {
       const isAlreadyDraft = task.title.toLowerCase().startsWith("borrador");
-      const newTitle = isAlreadyDraft ? task.title : `Borrador feo de: ${task.title}`;
+      const newTitle = isAlreadyDraft ? task.title : `Borrador rápido de: ${task.title}`;
       actions.update.mutate(
         {
           id: task.id,
@@ -583,70 +625,76 @@ function RefocusWizardModal({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="refocus-modal-title"
-        className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-surface p-5 shadow-lg animate-pop-in"
+        className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-lg border border-border bg-surface p-5 shadow-lg animate-pop-in"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Cerrar asistente"
-          className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="absolute right-4 top-4 grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
         >
           <X className="size-4" />
         </button>
 
-        <div className="mb-4 pr-6">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-accent">
+        <div className="mb-4 border-b border-border pb-3.5 pr-7">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
             Reenfocar tarea
           </p>
-          <h2 id="refocus-modal-title" className="mt-1 text-[17px] font-semibold text-foreground">
+          <h2 id="refocus-modal-title" className="mt-1 font-serif text-[22px] font-normal leading-tight tracking-[-0.015em] text-foreground">
             {task.title}
           </h2>
-          <p className="mt-0.5 text-[12px] text-muted-foreground">
+          <p className="mt-1 font-mono text-[12px] text-muted-foreground">
             Creada hace {staleLabel(task.taskAge)}. Elige una forma sin fricción de desbloquearla.
           </p>
         </div>
 
-        <div className="space-y-2">
+        <div
+          role="radiogroup"
+          aria-label="Estrategias de reenfoque"
+          className="divide-y divide-border overflow-hidden rounded-lg border border-border"
+        >
           {/* Opción 1: Micro-paso */}
           <div
-            onClick={() => setSelectedStrategy("micro")}
             className={cn(
-              "cursor-pointer rounded-xl border p-3 transition-colors",
-              selectedStrategy === "micro"
-                ? "border-accent bg-accent-soft/40"
-                : "border-border hover:bg-muted/40",
+              "transition-colors",
+              selectedStrategy === "micro" ? "bg-accent-soft/35" : "hover:bg-muted/40",
             )}
           >
-            <div className="flex items-start gap-2.5">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={selectedStrategy === "micro"}
+              autoFocus
+              onClick={() => setSelectedStrategy("micro")}
+              className="flex w-full items-start gap-2.5 p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60"
+            >
               <Zap className="mt-0.5 size-4 shrink-0 text-accent" />
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-medium text-foreground">
+                <p className="text-[14px] font-medium text-foreground">
                   Primer paso mínimo (2 minutos)
                 </p>
                 <p className="text-[12px] text-muted-foreground">
                   Crea una subtarea tan pequeña que no dé pereza empezar.
                 </p>
               </div>
-            </div>
+            </button>
 
             {selectedStrategy === "micro" && (
-              <div className="mt-3 space-y-2 pl-6">
+              <div className="space-y-2 px-3 pb-3 pl-9">
                 <div className="flex flex-wrap gap-1.5">
                   {suggestedMicroSteps.map((step) => (
                     <button
                       key={step}
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setCustomMicroStep(step);
-                      }}
+                      onClick={() => setCustomMicroStep(step)}
                       className={cn(
-                        "rounded-md border px-2 py-1 text-[11px] transition-colors",
+                        "rounded-[4px] border px-2 py-1 text-[12px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
                         customMicroStep === step
-                          ? "border-accent bg-accent text-white"
+                          ? "border-accent bg-accent text-accent-foreground"
                           : "border-border bg-background text-muted-foreground hover:text-foreground",
                       )}
                     >
@@ -661,82 +709,78 @@ function RefocusWizardModal({
                   type="text"
                   placeholder="O escribe tu propio micro-paso…"
                   value={customMicroStep}
-                  onClick={(e) => e.stopPropagation()}
                   onChange={(e) => setCustomMicroStep(e.target.value)}
-                  className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-[13px] text-foreground placeholder:text-faded focus:border-accent focus:outline-none"
+                  className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-[13px] text-foreground placeholder:text-faded focus:border-accent focus:outline-none"
                 />
               </div>
             )}
           </div>
 
           {/* Opción 2: Bajar el listón */}
-          <div
+          <button
+            type="button"
+            role="radio"
+            aria-checked={selectedStrategy === "lower_bar"}
             onClick={() => setSelectedStrategy("lower_bar")}
             className={cn(
-              "cursor-pointer rounded-xl border p-3 transition-colors",
-              selectedStrategy === "lower_bar"
-                ? "border-accent bg-accent-soft/40"
-                : "border-border hover:bg-muted/40",
+              "flex w-full items-start gap-2.5 p-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60",
+              selectedStrategy === "lower_bar" ? "bg-accent-soft/35" : "hover:bg-muted/40",
             )}
           >
-            <div className="flex items-start gap-2.5">
-              <Target className="mt-0.5 size-4 shrink-0 text-success" />
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-medium text-foreground">
-                  Bajar el listón: borrador imperfecto
-                </p>
-                <p className="text-[12px] text-muted-foreground">
-                  Renombra a «Borrador feo» y permítete entregar algo suficiente.
-                </p>
-              </div>
+            <Target className="mt-0.5 size-4 shrink-0 text-success" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-medium text-foreground">
+                Bajar el listón: borrador rápido
+              </p>
+              <p className="text-[12px] text-muted-foreground">
+                Renombra a «Borrador rápido» y permítete entregar algo suficiente.
+              </p>
             </div>
-          </div>
+          </button>
 
           {/* Opción 3: Timebox 15 min */}
-          <div
+          <button
+            type="button"
+            role="radio"
+            aria-checked={selectedStrategy === "timebox"}
             onClick={() => setSelectedStrategy("timebox")}
             className={cn(
-              "cursor-pointer rounded-xl border p-3 transition-colors",
-              selectedStrategy === "timebox"
-                ? "border-accent bg-accent-soft/40"
-                : "border-border hover:bg-muted/40",
+              "flex w-full items-start gap-2.5 p-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60",
+              selectedStrategy === "timebox" ? "bg-accent-soft/35" : "hover:bg-muted/40",
             )}
           >
-            <div className="flex items-start gap-2.5">
-              <Clock className="mt-0.5 size-4 shrink-0 text-accent" />
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-medium text-foreground">
-                  Bloque de 15 minutos hoy
-                </p>
-                <p className="text-[12px] text-muted-foreground">
-                  Agenda 15 min en el próximo hueco. Al acabar tienes permiso para parar.
-                </p>
-              </div>
+            <Clock className="mt-0.5 size-4 shrink-0 text-accent" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-medium text-foreground">
+                Bloque de 15 minutos hoy
+              </p>
+              <p className="text-[12px] text-muted-foreground">
+                Agenda 15 min en el próximo hueco. Al acabar tienes permiso para parar.
+              </p>
             </div>
-          </div>
+          </button>
 
           {/* Opción 4: Archivar sin culpa */}
-          <div
+          <button
+            type="button"
+            role="radio"
+            aria-checked={selectedStrategy === "archive"}
             onClick={() => setSelectedStrategy("archive")}
             className={cn(
-              "cursor-pointer rounded-xl border p-3 transition-colors",
-              selectedStrategy === "archive"
-                ? "border-accent bg-accent-soft/40"
-                : "border-border hover:bg-muted/40",
+              "flex w-full items-start gap-2.5 p-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60",
+              selectedStrategy === "archive" ? "bg-accent-soft/35" : "hover:bg-muted/40",
             )}
           >
-            <div className="flex items-start gap-2.5">
-              <Archive className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-medium text-foreground">
-                  Archivar sin culpa
-                </p>
-                <p className="text-[12px] text-muted-foreground">
-                  Si lleva semanas pendiente y no es imprescindible, apártala de tu vista.
-                </p>
-              </div>
+            <Archive className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-medium text-foreground">
+                Archivar sin culpa
+              </p>
+              <p className="text-[12px] text-muted-foreground">
+                Si lleva semanas pendiente y no es imprescindible, apártala de tu vista.
+              </p>
             </div>
-          </div>
+          </button>
         </div>
 
         <div className="mt-5 flex items-center justify-end gap-2 border-t border-border pt-3">
